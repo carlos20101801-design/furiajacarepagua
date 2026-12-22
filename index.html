@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FÚRIA JPA • Site Oficial | Jacarepaguá — RJ</title>
+  <meta name="description" content="Site oficial do FÚRIA JPA (Jacarepaguá, Rio de Janeiro). Elenco, peneiras, histórico de jogos com decisões de título, galeria de troféus, camisas oficiais (linha e goleiro), Sócio Fúria R$ 5/mês via Pix e patrocinadores." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Biblioteca leve de QR Code para o Pix (com fallback visual caso offline) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0b0b0b;
+      --surface-2: #12100b;
+      --surface-3: #18150e;
+      --border: rgba(224, 177, 84, 0.22);
+      --border-hover: rgba(224, 177, 84, 0.45);
+      --gold: #e0b154;
+      --gold-light: #f0c96f;
+      --gold-dark: #b8892e;
+      --gold-glow: rgba(224, 177, 84, 0.14);
+      --text: #f7f4eb;
+      --muted: #b8af99;
+      --win: #4ade80;
+      --draw: #e0b154;
+      --loss: #f87171;
+      --silver: #d4cec1;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --container: 1180px;
+      --font-display: 'Barlow Condensed', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 75% 45% at 50% -8%, rgba(224, 177, 84, 0.14), transparent 60%),
+        radial-gradient(circle at 100% 35%, rgba(224, 177, 84, 0.05), transparent 42%);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font-family: inherit; font-size: 0.94rem; }
+    button { cursor: pointer; }
+    .container { width: min(var(--container), calc(100% - 32px)); margin: 0 auto; }
+    .hidden { display: none !important; }
+    .display { font-family: var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; }
+    .gold-text {
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 52%, var(--gold-dark) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .muted { color: var(--muted); }
+
+    /* HEADER FIXO */
+    header.navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.94);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 72px; padding: 8px 0; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; flex-shrink: 0; }
+    .brand-shield { width: 42px; height: 46px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand-shield svg, .brand-shield img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .brand-text-wrap { line-height: 1.02; }
+    .brand-title { font-family: var(--font-display); font-size: 1.48rem; font-weight: 800; letter-spacing: 0.06em; }
+    .brand-sub { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 1px; }
+
+    .nav-links { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      flex: 0 0 auto; padding: 8px 11px; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-size: 0.84rem; font-weight: 600;
+      letter-spacing: 0.02em; transition: all 0.18s ease;
+    }
+    .nav-tab:hover { color: var(--text); background: var(--surface-2); }
+    .nav-tab.active {
+      color: #000000; background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      border-color: var(--gold-light); font-weight: 700;
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .google-btn {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px;
+      border: 1px solid var(--gold); background: var(--surface-2); color: var(--text);
+      font-size: 0.8rem; font-weight: 600; white-space: nowrap; transition: all 0.18s ease;
+    }
+    .google-btn:hover { background: var(--surface-3); border-color: var(--gold-light); }
+    .user-chip {
+      display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 4px;
+      border-radius: 999px; border: 1px solid var(--border-hover); background: var(--surface-2);
+      color: var(--text); font-size: 0.78rem; font-weight: 600; max-width: 175px;
+    }
+    .user-avatar {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: #000;
+      font-size: 0.74rem; font-weight: 800; display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
+    }
+    .user-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .menu-toggle {
+      display: none; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); align-items: center; justify-content: center;
+    }
+    .mobile-menu { display: none; background: var(--surface); border-top: 1px solid var(--border); padding: 10px 16px 16px; }
+    .mobile-menu.open { display: grid; gap: 6px; }
+    .mobile-menu button {
+      text-align: left; padding: 11px 12px; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-weight: 600; font-size: 0.94rem;
+    }
+    .mobile-menu button.active { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #000; font-weight: 700; }
+
+    /* BARRA ADMIN */
+    .admin-bar {
+      background: linear-gradient(90deg, rgba(224, 177, 84, 0.16), rgba(224, 177, 84, 0.04));
+      border-bottom: 1px solid var(--gold); padding: 9px 0; font-size: 0.82rem;
+    }
+    .admin-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    /* BOTÕES, BADGES E CARDS */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid transparent;
+      font-size: 0.88rem; font-weight: 600; transition: all 0.18s ease; white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-xs { padding: 5px 9px; font-size: 0.74rem; border-radius: 7px; }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 58%, var(--gold-dark) 100%);
+      color: #000000; font-weight: 700; box-shadow: 0 6px 20px rgba(224, 177, 84, 0.18);
+    }
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-outline { background: transparent; border-color: var(--gold); color: var(--gold-light); }
+    .btn-outline:hover:not(:disabled) { background: var(--gold-glow); }
+    .btn-dark { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    .btn-dark:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-hover); }
+    .btn-danger { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.38); color: #fca5a5; }
+    .btn-danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.25); }
+    .btn-whatsapp { background: #22c55e; color: #052210; font-weight: 700; }
+    .btn-whatsapp:hover:not(:disabled) { filter: brightness(1.08); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    }
+    .badge-gold { background: rgba(224, 177, 84, 0.16); border-color: var(--gold); color: var(--gold-light); }
+    .badge-gold-solid { background: linear-gradient(135deg, var(--gold-light), var(--gold)); border-color: var(--gold-light); color: #000000; font-weight: 800; }
+    .badge-silver { background: rgba(212, 206, 193, 0.14); border-color: var(--silver); color: var(--silver); }
+    .badge-win { background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.42); color: #86efac; }
+    .badge-draw { background: rgba(224, 177, 84, 0.14); border-color: rgba(224, 177, 84, 0.45); color: #f0c96f; }
+    .badge-loss { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.42); color: #fca5a5; }
+
+    .card {
+      background: linear-gradient(180deg, var(--surface) 0%, #060605 100%);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+      transition: border-color 0.18s ease;
+    }
+    .card-gold { border-color: var(--border-hover); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55); }
+
+    /* MAIN & SEÇÕES */
+    main { flex: 1; padding: 28px 0 46px; }
+    .tab-view { animation: fadeView 0.22s ease; }
+    @keyframes fadeView { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+    .section-title { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 2.45rem); font-weight: 800; line-height: 1.05; letter-spacing: 0.03em; }
+    .section-sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 18px; }
+    .grid-shirts-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .two-col { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
+
+    /* HERO */
+    .hero {
+      border: 1px solid var(--border-hover); border-radius: 20px;
+      background:
+        radial-gradient(circle at 80% 24%, rgba(224, 177, 84, 0.16), transparent 48%),
+        linear-gradient(135deg, #12100b 0%, #070706 55%, #000000 100%);
+      padding: 40px 32px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px;
+      align-items: center; margin-bottom: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72);
+    }
+    .hero-title { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 4.9rem); font-weight: 800; line-height: 0.94; margin: 12px 0 8px; }
+    .hero-loc { font-size: 0.9rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+    .hero-phrase { color: #e8e2d3; font-size: 1.02rem; max-width: 520px; margin-bottom: 24px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero-shield-wrap { display: flex; align-items: center; justify-content: center; }
+    .hero-shield-ring {
+      width: min(290px, 72vw); aspect-ratio: 1 / 1; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+      background: radial-gradient(circle, rgba(224, 177, 84, 0.18) 0%, rgba(224, 177, 84, 0.03) 56%, transparent 72%);
+      border: 1px solid rgba(224, 177, 84, 0.25); filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.9));
+    }
+    .hero-shield-ring svg, .hero-shield-ring img { width: 100%; height: 100%; object-fit: contain; }
+
+    /* ESTATÍSTICAS */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+    .stats-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px 12px; text-align: center; transition: border-color 0.18s;
+    }
+    .stat-card:hover { border-color: var(--gold); }
+    .stat-card.gold-stat { border-color: var(--gold); background: linear-gradient(180deg, rgba(224, 177, 84, 0.12), var(--surface)); }
+    .stat-num { font-family: var(--font-display); font-size: 2.3rem; font-weight: 800; color: var(--gold-light); line-height: 1; }
+    .stat-label { font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-top: 5px; }
+
+    /* FILTROS */
+    .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 0.82rem; font-weight: 600; transition: all 0.15s ease;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-hover); }
+    .chip.active { background: var(--gold-glow); border-color: var(--gold); color: var(--gold-light); }
+    .chip.chip-title.active, .chip.chip-gold.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #000000;
+      border-color: var(--gold-light); font-weight: 800;
+    }
+    .chip-count { font-size: 0.72rem; padding: 1px 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: inherit; }
+    .chip.active .chip-count { background: rgba(0, 0, 0, 0.22); }
+
+    /* ELENCO */
+    .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .player-card {
+      background: linear-gradient(180deg, var(--surface) 0%, #070706 100%);
+      border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column; transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .player-card:hover { transform: translateY(-3px); border-color: var(--gold-light); }
+    .player-photo-wrap {
+      position: relative; width: 100%; aspect-ratio: 3 / 3.7;
+      background: radial-gradient(circle at 50% 30%, #241f14 0%, #060605 78%);
+      border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .player-photo-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .player-fallback-initials {
+      width: 82px; height: 82px; border-radius: 50%; border: 2px solid var(--gold);
+      background: rgba(224, 177, 84, 0.1); color: var(--gold-light);
+      font-family: var(--font-display); font-size: 2.3rem; font-weight: 800; display: grid; place-items: center;
+    }
+    .player-number-badge {
+      position: absolute; top: 10px; right: 10px; z-index: 2;
+      min-width: 44px; height: 44px; padding: 0 8px; border-radius: 10px;
+      background: rgba(0, 0, 0, 0.92); border: 2px solid var(--gold);
+      color: var(--gold-light); font-family: var(--font-display); font-size: 1.65rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.78);
+    }
+    .player-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .player-name { font-family: var(--font-display); font-size: 1.38rem; font-weight: 800; line-height: 1.1; }
+
+    /* HISTÓRICO DE JOGOS + DESTAQUE VALENDO TÍTULO */
+    .match-list { display: flex; flex-direction: column; gap: 14px; }
+    .match-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; display: flex; flex-direction: column; gap: 11px; position: relative; overflow: hidden;
+    }
+    .match-card.title-match {
+      border: 1.5px solid var(--gold);
+      background:
+        radial-gradient(ellipse 90% 55% at 50% 0%, rgba(224, 177, 84, 0.16), transparent 65%),
+        linear-gradient(180deg, #16130b 0%, #090806 100%);
+      box-shadow: 0 0 0 1px rgba(224, 177, 84, 0.12), 0 12px 34px rgba(0, 0, 0, 0.65);
+    }
+    .match-card.title-match::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold), var(--gold-light), var(--gold-dark));
+    }
+    .title-banner-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding-bottom: 10px; border-bottom: 1px solid rgba(224, 177, 84, 0.28); margin-top: 2px;
+    }
+    .title-trophy-line { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; color: var(--gold-light); letter-spacing: 0.04em; }
+    .match-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); }
+    .match-score-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; }
+    .team-name { font-family: var(--font-display); font-size: 1.38rem; font-weight: 800; line-height: 1.05; text-transform: uppercase; }
+    .team-home { text-align: right; color: var(--gold-light); }
+    .team-away { text-align: left; color: var(--text); }
+    .score-box {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 10px;
+      background: #000000; border: 1px solid var(--gold); font-family: var(--font-display);
+      font-size: 1.78rem; font-weight: 800; line-height: 1; color: var(--text);
+    }
+    .score-box .sep { color: var(--muted); font-size: 1.15rem; }
+    .match-notes { font-size: 0.83rem; color: #ddd6c5; }
+    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border); }
+
+    /* TOGGLE VALENDO TÍTULO */
+    .title-toggle-box {
+      border: 1.5px solid var(--gold); border-radius: 12px; padding: 13px 14px;
+      background: linear-gradient(135deg, rgba(224, 177, 84, 0.14), rgba(224, 177, 84, 0.04));
+      margin-bottom: 14px;
+    }
+    .title-toggle-label {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      cursor: pointer; user-select: none; margin: 0; color: var(--gold-light); font-weight: 700; font-size: 0.94rem;
+    }
+    .switch-wrap { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+    .switch-wrap input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .switch-slider {
+      position: absolute; inset: 0; background: #26221b; border: 1px solid var(--border-hover);
+      border-radius: 999px; transition: 0.22s ease;
+    }
+    .switch-slider::before {
+      content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+      background: #fff; border-radius: 50%; transition: 0.22s ease;
+    }
+    .switch-wrap input:checked + .switch-slider { background: linear-gradient(135deg, var(--gold-light), var(--gold)); border-color: var(--gold-light); }
+    .switch-wrap input:checked + .switch-slider::before { transform: translateX(22px); background: #000000; }
+    .title-extra-fields {
+      overflow: hidden; max-height: 0; opacity: 0; transform: translateY(-6px);
+      transition: max-height 0.3s ease, opacity 0.25s ease, transform 0.25s ease, margin-top 0.25s ease;
+      pointer-events: none;
+    }
+    .title-extra-fields.open { max-height: 460px; opacity: 1; transform: translateY(0); margin-top: 14px; pointer-events: auto; }
+
+    /* MEDIA CARDS (TÍTULOS, CAMISAS, PATROCINADORES) */
+    .media-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .media-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .media-card.gold-border { border-color: var(--border-hover); }
+    .media-img-wrap {
+      width: 100%; aspect-ratio: 4 / 3; background: #070706; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;
+    }
+    .media-img-wrap.clickable { cursor: zoom-in; }
+    .media-img-wrap.shirt-wrap {
+      aspect-ratio: 1 / 1.04; padding: 18px;
+      background: radial-gradient(circle at 50% 42%, #1d1911 0%, #070706 78%);
+    }
+    .media-img-wrap.sponsor-wrap { aspect-ratio: 16 / 9; padding: 16px; background: #090908; }
+    .media-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s ease; }
+    .media-img-wrap.shirt-wrap img, .media-img-wrap.sponsor-wrap img { object-fit: contain; }
+    .media-img-wrap.shirt-wrap svg { width: 100%; height: 100%; max-width: 230px; max-height: 230px; }
+    .shirt-corner-badge {
+      position: absolute; top: 10px; left: 10px; z-index: 2;
+    }
+    .media-body { padding: 15px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .media-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+    .media-price { font-family: var(--font-display); font-size: 1.65rem; font-weight: 800; color: var(--gold-light); line-height: 1; }
+    .media-footer { margin-top: auto; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .size-picker { display: flex; flex-wrap: wrap; gap: 5px; }
+    .size-btn {
+      min-width: 36px; height: 30px; padding: 0 7px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-size: 0.74rem; font-weight: 700; transition: all 0.15s;
+    }
+    .size-btn.active { background: var(--gold); border-color: var(--gold-light); color: #000; }
+
+    /* PATROCINADORES */
+    .sponsors-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .sponsor-mini {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .sponsor-mini.master { border-color: var(--gold); }
+    .sponsor-mini-logo { width: 100%; height: 54px; display: flex; align-items: center; justify-content: center; }
+    .sponsor-mini-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .sponsor-initials {
+      width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--gold);
+      background: var(--surface-3); color: var(--gold-light); font-family: var(--font-display);
+      font-size: 1.35rem; font-weight: 800; display: grid; place-items: center;
+    }
+
+    /* PIX & MEMBROS */
+    .pix-box {
+      display: flex; align-items: center; gap: 8px; background: #000;
+      border: 1px dashed var(--gold); border-radius: 10px; padding: 10px 12px; margin-top: 6px;
+    }
+    .pix-box code { flex: 1; font-family: monospace; font-size: 0.82rem; color: var(--gold-light); word-break: break-all; }
+    .qr-wrap {
+      width: 196px; height: 196px; margin: 14px auto; padding: 10px; background: #ffffff;
+      border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--gold);
+    }
+    .benefits-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 14px 0; color: #e8e2d3; font-size: 0.92rem; }
+    .benefits-list li { display: flex; align-items: flex-start; gap: 8px; }
+    .benefits-list li::before { content: "✦"; color: var(--gold); font-weight: 700; }
+    .member-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 11px 13px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.86rem;
+    }
+
+    /* RODAPÉ */
+    footer.site-footer { border-top: 1px solid var(--border); background: #060605; padding: 36px 0 26px; margin-top: auto; }
+    .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+    .footer-links button { background: none; border: 0; color: var(--muted); font-size: 0.86rem; padding: 2px 0; }
+    .footer-links button:hover { color: var(--gold-light); }
+    .footer-channel {
+      display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); font-size: 0.86rem; font-weight: 600;
+      color: var(--text); margin-bottom: 8px; margin-right: 8px;
+    }
+    .footer-channel:hover { border-color: var(--gold); color: var(--gold-light); }
+    .footer-bottom { padding-top: 18px; text-align: center; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+    /* MODAIS & FORMULÁRIOS */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--gold); border-radius: 16px;
+      padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
+    }
+    .modal-lg { max-width: 680px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .modal-title { font-family: var(--font-display); font-size: 1.55rem; font-weight: 800; color: var(--gold-light); letter-spacing: 0.03em; }
+    .form-group { margin-bottom: 13px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 0.78rem; font-weight: 600; color: #e2dac9; margin-bottom: 5px; }
+    input[type="text"], input[type="email"], input[type="number"], input[type="date"],
+    input[type="time"], input[type="tel"], input[type="url"], input[type="file"], select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; background: #050504;
+      border: 1px solid var(--border); color: var(--text); outline: none; transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    textarea { min-height: 76px; resize: vertical; }
+    .upload-preview {
+      margin-top: 8px; width: 100%; max-height: 190px; object-fit: contain;
+      border-radius: 10px; background: #000; border: 1px solid var(--border); padding: 6px;
+    }
+    .divider { display: flex; align-items: center; gap: 10px; margin: 14px 0; font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .notice {
+      padding: 11px 13px; border-radius: 10px; background: rgba(224, 177, 84, 0.1);
+      border: 1px solid rgba(224, 177, 84, 0.38); font-size: 0.82rem; color: #f4dfae; margin-bottom: 12px; line-height: 1.45;
+    }
+    details.firebase-box {
+      border: 1px dashed var(--border-hover); border-radius: 10px; padding: 10px 12px;
+      background: #070706; margin-top: 12px; font-size: 0.82rem;
+    }
+    details.firebase-box summary { cursor: pointer; font-weight: 700; color: var(--gold-light); }
+    details.firebase-box pre {
+      margin-top: 8px; background: #000; border: 1px solid var(--border); padding: 10px;
+      border-radius: 8px; overflow-x: auto; font-size: 0.76rem; color: #e8e2d3;
+    }
+
+    .lightbox {
+      position: fixed; inset: 0; z-index: 110; background: rgba(0, 0, 0, 0.95);
+      display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; padding: 18px;
+    }
+    .lightbox img { max-width: 94vw; max-height: 80vh; border-radius: 12px; border: 1px solid var(--gold); object-fit: contain; }
+    .lightbox-caption { font-family: var(--font-display); color: var(--gold-light); font-size: 1.3rem; text-align: center; }
+
+    #toastContainer {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 130; display: flex; flex-direction: column; gap: 8px; width: min(92vw, 440px); pointer-events: none;
+    }
+    .toast {
+      background: #14120e; color: var(--text); border: 1px solid var(--gold);
+      padding: 11px 14px; border-radius: 10px; font-size: 0.86rem; font-weight: 500;
+      text-align: center; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8); pointer-events: auto;
+    }
+    .toast.error { border-color: var(--loss); color: #fecaca; }
+    .toast.success { border-color: var(--win); color: #bbf7d0; }
+
+    .empty-state {
+      text-align: center; padding: 28px 16px; border: 1px dashed var(--border);
+      border-radius: var(--radius); color: var(--muted); font-size: 0.9rem; grid-column: 1 / -1;
+    }
+
+    @media (max-width: 1080px) {
+      .grid-shirts-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 1020px) {
+      .nav-links { display: none; }
+      .menu-toggle { display: inline-flex; }
+      .hero, .two-col, .footer-grid { grid-template-columns: 1fr; }
+      .hero { text-align: center; padding: 30px 20px; }
+      .hero-phrase { margin-left: auto; margin-right: auto; }
+      .hero-ctas { justify-content: center; }
+      .hero-shield-wrap { order: -1; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid-5 { grid-template-columns: repeat(2, 1fr); }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .grid-shirts-4 { grid-template-columns: 1fr; }
+      .roster-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .team-name { font-size: 1.08rem; }
+      .score-box { font-size: 1.42rem; padding: 5px 10px; }
+      .user-chip-name { max-width: 78px; }
+      .footer-bottom { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABEÇALHO FIXO -->
+  <header class="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <div class="brand" onclick="switchTab('inicio')">
+          <span class="brand-shield" data-shield-slot></span>
+          <div class="brand-text-wrap">
+            <div class="brand-title gold-text" id="brandClubName">FÚRIA JPA</div>
+            <div class="brand-sub" id="brandClubSub">Jacarepaguá • RJ</div>
+          </div>
+        </div>
+
+        <nav class="nav-links" aria-label="Navegação principal">
+          <button type="button" class="nav-tab active" data-tab="inicio" onclick="switchTab('inicio')">Início</button>
+          <button type="button" class="nav-tab" data-tab="elenco" onclick="switchTab('elenco')">Elenco</button>
+          <button type="button" class="nav-tab" data-tab="peneiras" onclick="switchTab('peneiras')">Peneiras</button>
+          <button type="button" class="nav-tab" data-tab="historico" onclick="switchTab('historico')">Histórico</button>
+          <button type="button" class="nav-tab" data-tab="titulos" onclick="switchTab('titulos')">Títulos</button>
+          <button type="button" class="nav-tab" data-tab="camisas" onclick="switchTab('camisas')">Camisas</button>
+          <button type="button" class="nav-tab" data-tab="membros" onclick="switchTab('membros')">Membros</button>
+          <button type="button" class="nav-tab" data-tab="patrocinadores" onclick="switchTab('patrocinadores')">Patrocinadores</button>
+        </nav>
+
+        <div class="nav-right">
+          <button type="button" class="btn btn-outline btn-sm admin-only hidden" onclick="openConfigModal()" title="Configurações do Clube">⚙️</button>
+          <button type="button" id="navLoginBtn" class="google-btn" onclick="openAuthModal()">
+            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#e0b154" d="M12 10.2v3.9h5.5c-.2 1.2-1.5 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.1 14.6 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4 9.6-9.7 0-.7-.1-1.2-.2-1.7H12z"/>
+            </svg>
+            <span>Entrar com Google</span>
+          </button>
+          <button type="button" id="navUserChip" class="user-chip hidden" onclick="openAccountModal()">
+            <span class="user-avatar" id="navUserAvatar">F</span>
+            <span class="user-chip-name" id="navUserName">Usuário</span>
+          </button>
+          <button type="button" id="menuToggleBtn" class="menu-toggle" aria-label="Abrir menu" onclick="toggleMobileMenu()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobileMenu" class="mobile-menu">
+      <button type="button" class="active" data-tab="inicio" onclick="switchTab('inicio')">Início</button>
+      <button type="button" data-tab="elenco" onclick="switchTab('elenco')">Elenco</button>
+      <button type="button" data-tab="peneiras" onclick="switchTab('peneiras')">Peneiras</button>
+      <button type="button" data-tab="historico" onclick="switchTab('historico')">Histórico</button>
+      <button type="button" data-tab="titulos" onclick="switchTab('titulos')">Títulos</button>
+      <button type="button" data-tab="camisas" onclick="switchTab('camisas')">Camisas</button>
+      <button type="button" data-tab="membros" onclick="switchTab('membros')">Membros</button>
+      <button type="button" data-tab="patrocinadores" onclick="switchTab('patrocinadores')">Patrocinadores</button>
+    </div>
+  </header>
+
+  <!-- BARRA MODO ADMIN -->
+  <div id="adminBar" class="admin-bar hidden">
+    <div class="container admin-bar-inner">
+      <span>👑 <strong>Modo Admin Ativo</strong> — <span id="adminEmailLabel" class="muted"></span></span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold btn-xs" onclick="openConfigModal()">⚙️ Configurações do Clube</button>
+        <button type="button" class="btn btn-dark btn-xs" onclick="logoutUser()">Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- 1. INÍCIO -->
+    <section id="tab-inicio" class="tab-view">
+      <div class="hero">
+        <div>
+          <span class="badge badge-gold">Site Oficial • Fut 7</span>
+          <h1 class="hero-title gold-text" id="heroClubName">FÚRIA JPA</h1>
+          <div class="hero-loc" id="heroLocation">Jacarepaguá • Rio de Janeiro</div>
+          <p class="hero-phrase" id="heroSlogan">Garra, Raça e Tradição em Jacarepaguá.</p>
+          <div class="hero-ctas">
+            <button type="button" class="btn btn-gold" onclick="switchTab('camisas')">Ver Camisas</button>
+            <button type="button" class="btn btn-outline" onclick="switchTab('membros')" id="heroMemberCta">Seja Sócio R$ 5</button>
+            <button type="button" class="btn btn-dark" onclick="switchTab('peneiras')">Peneiras</button>
+          </div>
+        </div>
+        <div class="hero-shield-wrap">
+          <div class="hero-shield-ring" data-shield-slot></div>
+        </div>
+      </div>
+
+      <!-- Faixa de estatísticas dinâmicas -->
+      <div class="stats-grid">
+        <div class="stat-card" style="cursor:pointer;" onclick="switchTab('historico')">
+          <div class="stat-num" id="homeStatJogos">0</div>
+          <div class="stat-label">Jogos Disputados</div>
+        </div>
+        <div class="stat-card" style="cursor:pointer;" onclick="switchTab('historico');setHistFilter('V')">
+          <div class="stat-num" style="color:var(--win);" id="homeStatVitorias">0</div>
+          <div class="stat-label">Vitórias</div>
+        </div>
+        <div class="stat-card gold-stat" style="cursor:pointer;" onclick="switchTab('titulos')">
+          <div class="stat-num" id="homeStatTitulos">0</div>
+          <div class="stat-label">Títulos Conquistados</div>
+        </div>
+        <div class="stat-card" style="cursor:pointer;" onclick="switchTab('elenco')">
+          <div class="stat-num" id="homeStatElenco">0</div>
+          <div class="stat-label">Atletas no Elenco</div>
+        </div>
+      </div>
+
+      <!-- Destaques: Último Jogo e Próxima Peneira -->
+      <div class="two-col" style="margin-bottom:22px;">
+        <div class="card card-gold" id="homeLastMatchCard"></div>
+        <div class="card card-gold" id="homeNextPeneiraCard"></div>
+      </div>
+
+      <!-- Prévia do Catálogo de Camisas (mostra as 4 camisas) -->
+      <div class="card card-gold" style="margin-bottom:22px;">
+        <div class="section-head" style="margin-bottom:16px;">
+          <div>
+            <h2 class="section-title" style="font-size:1.75rem;">Catálogo de Camisas</h2>
+            <div class="section-sub">Camisa 1, Camisa 2, Camisa 1 Goleiro e Camisa 2 Goleiro — peça direto no WhatsApp.</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('camisas')">Abrir Catálogo</button>
+        </div>
+        <div class="grid-shirts-4" id="homeShirtsPreview"></div>
+      </div>
+
+      <!-- Faixa de Patrocinadores -->
+      <div class="card">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <h2 class="section-title" style="font-size:1.6rem;">Patrocinadores Oficiais</h2>
+            <div class="section-sub">Empresas e apoiadores que fortalecem o FÚRIA JPA.</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('patrocinadores')">Ver todos</button>
+        </div>
+        <div class="sponsors-strip" id="homeSponsorsStrip"></div>
+      </div>
+    </section>
+
+    <!-- 2. ELENCO -->
+    <section id="tab-elenco" class="tab-view hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title gold-text">Elenco Oficial</h2>
+          <p class="section-sub">Atletas do FÚRIA JPA organizados por posição e número.</p>
+        </div>
+        <button type="button" class="btn btn-gold admin-only hidden" onclick="openJogadorModal()">+ Adicionar Jogador</button>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="filters" id="elencoFilters">
+          <button type="button" class="chip active" data-pos="Todos" onclick="setElencoFilter('Todos')">Todos</button>
+          <button type="button" class="chip" data-pos="Goleiro" onclick="setElencoFilter('Goleiro')">Goleiro</button>
+          <button type="button" class="chip" data-pos="Defesa" onclick="setElencoFilter('Defesa')">Defesa</button>
+          <button type="button" class="chip" data-pos="Meio-campo" onclick="setElencoFilter('Meio-campo')">Meio-campo</button>
+          <button type="button" class="chip" data-pos="Ataque" onclick="setElencoFilter('Ataque')">Ataque</button>
+        </div>
+        <select id="elencoSort" onchange="renderElenco()" style="width:auto;min-width:190px;padding:8px 12px;font-size:0.84rem;">
+          <option value="numero">Ordenar: Número</option>
+          <option value="posicao">Ordenar: Posição</option>
+        </select>
+      </div>
+
+      <div class="roster-grid" id="elencoGrid"></div>
+    </section>
+
+    <!-- 3. PENEIRAS -->
+    <section id="tab-peneiras" class="tab-view hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title gold-text">Peneiras</h2>
+          <p class="section-sub">Avaliações oficiais do FÚRIA JPA. Confira datas, requisitos e inscreva-se pelo WhatsApp.</p>
+        </div>
+        <button type="button" class="btn btn-gold admin-only hidden" onclick="openPeneiraModal()">+ Nova Peneira</button>
+      </div>
+      <div class="grid-cards" id="peneirasGrid"></div>
+    </section>
+
+    <!-- 4. HISTÓRICO DE JOGOS -->
+    <section id="tab-historico" class="tab-view hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title gold-text">Histórico de Jogos</h2>
+          <p class="section-sub">Resultados oficiais, campanhas e decisões valendo título.</p>
+        </div>
+        <button type="button" class="btn btn-gold admin-only hidden" onclick="openJogoModal()">+ Registrar Jogo</button>
+      </div>
+
+      <div class="stats-grid-5">
+        <div class="stat-card"><div class="stat-num" id="histJogos">0</div><div class="stat-label">Jogos</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--win);" id="histV">0</div><div class="stat-label">Vitórias</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--draw);" id="histE">0</div><div class="stat-label">Empates</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--loss);" id="histD">0</div><div class="stat-label">Derrotas</div></div>
+        <div class="stat-card gold-stat"><div class="stat-num" id="histTitulos">0</div><div class="stat-label">🏆 Valendo Título</div></div>
+      </div>
+
+      <div class="filters" id="histFilters" style="margin-bottom:18px;"></div>
+      <div class="match-list" id="historicoList"></div>
+    </section>
+
+    <!-- 5. TÍTULOS -->
+    <section id="tab-titulos" class="tab-view hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title gold-text">Sala de Títulos</h2>
+          <p class="section-sub">Troféus e conquistas históricas do clube. Clique na foto para ampliar.</p>
+        </div>
+        <button type="button" class="btn btn-gold admin-only hidden" onclick="openTituloModal()">+ Adicionar Título</button>
+      </div>
+      <div class="grid-cards" id="titulosGrid"></div>
+    </section>
+
+    <!-- 6. CAMISAS (LINHA + GOLEIRO) -->
+    <section id="tab-camisas" class="tab-view hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title gold-text">Camisas Oficiais</h2>
+          <p class="section-sub">Escolha o modelo, selecione o tamanho e peça direto pelo WhatsApp.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm admin-only hidden" onclick="askRestoreDefaultShirts()">Restaurar 4 camisas padrão</button>
+          <button type="button" class="btn btn-gold btn-sm admin-only hidden" onclick="openCamisaModal()">+ Nova Camisa</button>
+        </div>
+      </div>
+
+      <div class="filters" id="camisaFilters" style="margin-bottom:18px;"></div>
+      <div class="grid-shirts-4" id="camisasGrid"></div>
+    </section>
+
+    <!-- 7. MEMBROS (SÓCIO FÚRIA R$ 5,00/MÊS VIA PIX) -->
+    <section id="tab-membros" class="tab-view hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title gold-text">Área de Membros</h2>
+          <p class="section-sub">Plano oficial Sócio Fúria — R$ 5,00/mês via Pix (BR Code EMV + CRC16).</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm admin-only hidden" onclick="openConfigModal()">⚙️ Configurar Pix</button>
+      </div>
+
+      <div class="two-col">
+        <div class="card card-gold">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <h3 class="display gold-text" style="font-size:1.7rem;">Sócio Fúria</h3>
+            <span class="badge badge-gold-solid" style="font-size:0.84rem;padding:5px 12px;" id="memberPriceBadge">R$ 5,00 / mês</span>
+          </div>
+          <p class="muted" style="font-size:0.88rem;">Com apenas R$ 5 por mês você fortalece o projeto em Jacarepaguá.</p>
+          <ul class="benefits-list" id="memberBenefitsList"></ul>
+
+          <div class="divider">Registrar pedido de adesão</div>
+          <form onsubmit="submitMemberRequest(event)">
+            <div class="form-row">
+              <div class="form-group"><label for="memReqName">Nome completo</label><input type="text" id="memReqName" required placeholder="Seu nome" /></div>
+              <div class="form-group"><label for="memReqPhone">WhatsApp</label><input type="tel" id="memReqPhone" required placeholder="(21) 99999-9999" /></div>
+            </div>
+            <div class="form-group"><label for="memReqEmail">E-mail</label><input type="email" id="memReqEmail" required placeholder="seuemail@gmail.com" /></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-gold" style="flex:1;">Registrar Adesão</button>
+              <button type="button" class="btn btn-whatsapp" onclick="sendPixProofWhatsapp()">Enviar Comprovante</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 class="display gold-text" style="font-size:1.5rem;margin-bottom:10px;">Pagamento via Pix</h3>
+          <div style="font-size:0.84rem;display:grid;gap:4px;margin-bottom:10px;">
+            <div><span class="muted">Recebedor:</span> <strong id="pixReceiverLabel">FURIA JPA</strong></div>
+            <div><span class="muted">Cidade:</span> <strong id="pixCityLabel">RIO DE JANEIRO</strong></div>
+            <div><span class="muted">Valor:</span> <strong style="color:var(--gold-light);" id="pixAmountLabel">R$ 5,00</strong></div>
+          </div>
+
+          <label>Chave Pix</label>
+          <div class="pix-box">
+            <code id="pixKeyText">-</code>
+            <button type="button" class="btn btn-gold btn-xs" onclick="copyPixKey()">Copiar chave</button>
+          </div>
+
+          <div style="margin-top:14px;text-align:center;">
+            <div class="qr-wrap" id="pixQrCode"></div>
+            <label style="text-align:left;margin-top:8px;">Pix Copia e Cola (BR Code EMV + CRC16)</label>
+            <div class="pix-box">
+              <code id="pixPayloadText" style="font-size:0.74rem;max-height:56px;overflow-y:auto;">-</code>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" style="width:100%;margin-top:10px;" onclick="copyPixPayload()">Copiar código Pix</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel Admin de Membros -->
+      <div class="card card-gold admin-only hidden" style="margin-top:20px;">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <h3 class="display gold-text" style="font-size:1.55rem;">👑 Gestão de Membros (Admin)</h3>
+            <p class="section-sub" id="adminMembersSummary">0 membros</p>
+          </div>
+        </div>
+        <div id="adminMembersList" style="display:grid;gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- 8. PATROCINADORES -->
+    <section id="tab-patrocinadores" class="tab-view hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title gold-text">Patrocinadores</h2>
+          <p class="section-sub">Marcas e apoiadores que acreditam no FÚRIA JPA.</p>
+        </div>
+        <button type="button" class="btn btn-gold admin-only hidden" onclick="openPatrocinadorModal()">+ Adicionar Patrocinador</button>
+      </div>
+      <div id="patrocinadoresContainer"></div>
+
+      <div class="card card-gold" style="margin-top:24px;text-align:center;">
+        <h3 class="display gold-text" style="font-size:1.7rem;">Seja um patrocinador do FÚRIA JPA</h3>
+        <p class="muted" style="font-size:0.9rem;max-width:540px;margin:6px auto 16px;">Divulgue sua marca nos nossos mantos, redes sociais e aqui no site oficial. Fale direto com a diretoria.</p>
+        <button type="button" class="btn btn-whatsapp" onclick="contactSponsorWhatsapp()">📲 Falar no WhatsApp</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- RODAPÉ COMPLETO -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom:10px;" onclick="switchTab('inicio')">
+            <span class="brand-shield" data-shield-slot></span>
+            <div class="brand-text-wrap">
+              <div class="brand-title gold-text" id="footerClubName">FÚRIA JPA</div>
+              <div class="brand-sub" id="footerLocation">Jacarepaguá - RJ</div>
+            </div>
+          </div>
+          <p class="muted" style="font-size:0.84rem;max-width:300px;" id="footerSlogan">Garra, Raça e Tradição em Jacarepaguá.</p>
+        </div>
+
+        <div>
+          <div class="display gold-text" style="font-size:1.1rem;font-weight:700;margin-bottom:10px;">Atalhos Rápidos</div>
+          <div class="footer-links">
+            <button type="button" onclick="switchTab('inicio')">Início</button>
+            <button type="button" onclick="switchTab('elenco')">Elenco</button>
+            <button type="button" onclick="switchTab('peneiras')">Peneiras</button>
+            <button type="button" onclick="switchTab('historico')">Histórico</button>
+            <button type="button" onclick="switchTab('titulos')">Títulos</button>
+            <button type="button" onclick="switchTab('camisas')">Camisas</button>
+            <button type="button" onclick="switchTab('membros')">Membros</button>
+            <button type="button" onclick="switchTab('patrocinadores')">Patrocinadores</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="display gold-text" style="font-size:1.1rem;font-weight:700;margin-bottom:10px;">Contato Oficial</div>
+          <div id="footerChannels"></div>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-outline btn-xs" onclick="openAuthModal()">👑 Acesso Admin</button>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 FÚRIA JPA — Jacarepaguá, Rio de Janeiro. Todos os direitos reservados.</span>
+        <span class="badge">Modo Local (localStorage) • Sem erros de API key</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL: LOGIN GOOGLE (MODO LOCAL SEGURO) -->
+  <div id="authModal" class="modal-backdrop hidden" onclick="backdropClose(event,'authModal')">
+    <div class="modal" style="max-width:450px;">
+      <div class="modal-head">
+        <div class="modal-title">Entrar com Google</div>
+        <button type="button" class="btn btn-dark btn-sm" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <div class="notice">
+        <strong>Modo local seguro (zero erro auth/api-key-not-valid):</strong> todas as alterações são salvas no seu navegador via <code>localStorage</code>.
+      </div>
+      <button type="button" class="btn btn-gold" style="width:100%;margin-bottom:12px;" onclick="quickAdminLogin()">
+        👑 Entrar como Admin (Teste / Editar site)
+      </button>
+      <div class="divider">ou entrar como visitante / torcedor</div>
+      <form onsubmit="handleLocalGoogleLogin(event)">
+        <div class="form-group"><label for="loginName">Nome</label><input type="text" id="loginName" required placeholder="Ex.: Carlos Henrique" /></div>
+        <div class="form-group"><label for="loginEmail">E-mail Google</label><input type="email" id="loginEmail" required placeholder="seuemail@gmail.com" /></div>
+        <button type="submit" class="btn btn-dark" style="width:100%;">Entrar como Visitante / Torcedor</button>
+      </form>
+      <details class="firebase-box">
+        <summary>Publicar com Firebase em produção (furia-jpa-2)</summary>
+        <p class="muted" style="margin-top:6px;">Quando quiser conectar seu banco em nuvem real, cole a <code>firebaseConfig</code> oficial do console do Firebase no objeto comentado <code>FIREBASE_OPTIONAL_CONFIG</code> no código e configure as Regras do Firestore.</p>
+        <pre>const FIREBASE_OPTIONAL_CONFIG = {
+  apiKey: "SUA_API_KEY_REAL",
+  authDomain: "furia-jpa-2.firebaseapp.com",
+  projectId: "furia-jpa-2",
+  appId: "SEU_APP_ID"
+};</pre>
+      </details>
+    </div>
+  </div>
+
+  <!-- MODAL: MINHA CONTA -->
+  <div id="accountModal" class="modal-backdrop hidden" onclick="backdropClose(event,'accountModal')">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head"><div class="modal-title">Minha Conta</div><button type="button" class="btn btn-dark btn-sm" onclick="closeModal('accountModal')">✕</button></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <div class="user-avatar" id="accAvatar" style="width:48px;height:48px;font-size:1.1rem;">F</div>
+        <div>
+          <div style="font-weight:700;" id="accName">-</div>
+          <div class="muted" style="font-size:0.82rem;" id="accEmail">-</div>
+          <div style="margin-top:4px;" id="accRoleBadge"></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn btn-gold admin-only hidden" onclick="closeModal('accountModal');openConfigModal()">⚙️ Configurações do Clube</button>
+        <button type="button" class="btn btn-danger" onclick="logoutUser()">Sair da Conta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAÇÕES DO CLUBE -->
+  <div id="configModal" class="modal-backdrop hidden" onclick="backdropClose(event,'configModal')">
+    <div class="modal modal-lg">
+      <div class="modal-head"><div class="modal-title">Configurações do Clube</div><button type="button" class="btn btn-dark btn-sm" onclick="closeModal('configModal')">✕</button></div>
+      <form onsubmit="saveClubConfig(event)">
+        <div class="form-row">
+          <div class="form-group"><label for="cfgNome">Nome do Clube</label><input type="text" id="cfgNome" required /></div>
+          <div class="form-group"><label for="cfgLocation">Cidade / Bairro</label><input type="text" id="cfgLocation" /></div>
+        </div>
+        <div class="form-group"><label for="cfgSlogan">Slogan</label><input type="text" id="cfgSlogan" /></div>
+        <div class="form-group">
+          <label>Escudo oficial (upload comprimido JPG/PNG ou URL)</label>
+          <input type="file" id="cfgLogoFile" accept="image/*" onchange="handleImageUpload(event,'logo','cfgLogoPreview',420,0.82)" />
+          <input type="url" id="cfgLogoUrl" placeholder="https://... (opcional)" style="margin-top:8px;" />
+          <button type="button" class="btn btn-outline btn-xs" style="margin-top:8px;" onclick="restoreDefaultShield()">Restaurar escudo SVG</button>
+          <img id="cfgLogoPreview" class="upload-preview hidden" alt="Prévia do escudo" />
+        </div>
+        <div class="divider">Contato & Redes</div>
+        <div class="form-row">
+          <div class="form-group"><label for="cfgWhatsapp">WhatsApp oficial (ex.: 5521999999999)</label><input type="tel" id="cfgWhatsapp" /></div>
+          <div class="form-group"><label for="cfgInstagram">@Instagram oficial</label><input type="text" id="cfgInstagram" /></div>
+        </div>
+        <div class="divider">Pix & Sócio Fúria</div>
+        <div class="form-row">
+          <div class="form-group"><label for="cfgPixKey">Chave Pix</label><input type="text" id="cfgPixKey" /></div>
+          <div class="form-group"><label for="cfgMemberPrice">Valor da mensalidade (R$)</label><input type="number" id="cfgMemberPrice" step="0.01" min="1" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="cfgPixReceiver">Recebedor (sem acentos, máx. 25)</label><input type="text" id="cfgPixReceiver" maxlength="25" /></div>
+          <div class="form-group"><label for="cfgPixCity">Cidade (sem acentos, máx. 15)</label><input type="text" id="cfgPixCity" maxlength="15" /></div>
+        </div>
+        <div class="form-group"><label for="cfgBenefits">Benefícios do Sócio (um por linha)</label><textarea id="cfgBenefits"></textarea></div>
+        <div class="form-group">
+          <label for="cfgAdmins">E-mails dos Administradores (um por linha)</label>
+          <textarea id="cfgAdmins"></textarea>
+          <div class="muted" style="font-size:0.74rem;margin-top:4px;">Aviso: ao ativar o Firebase em produção, replique esses e-mails nas Regras de segurança do Firestore.</div>
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">Salvar Configurações</button>
+      </form>
+
+      <div class="divider">Backup & Dados (localStorage)</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-dark btn-sm" onclick="exportBackupJSON()">⬇️ Exportar Backup JSON</button>
+        <label class="btn btn-dark btn-sm" style="margin:0;cursor:pointer;">
+          ⬆️ Importar JSON
+          <input type="file" accept="application/json,.json" class="hidden" onchange="importBackupJSON(event)" />
+        </label>
+        <button type="button" class="btn btn-danger btn-sm" onclick="confirmRestoreSeed()">Restaurar dados de exemplo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: JOGADOR -->
+  <div id="jogadorModal" class="modal-backdrop hidden" onclick="backdropClose(event,'jogadorModal')">
+    <div class="modal">
+      <div class="modal-head"><div class="modal-title" id="jogadorModalTitle">Adicionar Jogador</div><button type="button" class="btn btn-dark btn-sm" onclick="closeModal('jogadorModal')">✕</button></div>
+      <form onsubmit="saveJogador(event)">
+        <input type="hidden" id="jogId" />
+        <div class="form-group"><label for="jogNome">Nome do jogador</label><input type="text" id="jogNome" required /></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="jogPos">Posição</label>
+            <select id="jogPos">
+              <option value="Goleiro">Goleiro</option>
+              <option value="Defesa">Defesa</option>
+              <option value="Meio-campo">Meio-campo</option>
+              <option value="Ataque">Ataque</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="jogNum">Número da camisa</label><input type="number" id="jogNum" min="0" max="99" required /></div>
+        </div>
+        <div class="form-group">
+          <label>Foto (upload comprimido ou URL)</label>
+          <input type="file" id="jogFotoFile" accept="image/*" onchange="handleImageUpload(event,'jogador','jogFotoPreview',650,0.72)" />
+          <input type="url" id="jogFotoUrl" placeholder="https://... (opcional)" style="margin-top:8px;" />
+          <img id="jogFotoPreview" class="upload-preview hidden" alt="Prévia da foto" />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">Salvar Jogador</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PENEIRA -->
+  <div id="peneiraModal" class="modal-backdrop hidden" onclick="backdropClose(event,'peneiraModal')">
+    <div class="modal">
+      <div class="modal-head"><div class="modal-title" id="peneiraModalTitle">Nova Peneira</div><button type="button" class="btn btn-dark btn-sm" onclick="closeModal('peneiraModal')">✕</button></div>
+      <form onsubmit="savePeneira(event)">
+        <input type="hidden" id="penId" />
+        <div class="form-group"><label for="penTitulo">Título da peneira</label><input type="text" id="penTitulo" required placeholder="Ex.: Peneira Oficial FÚRIA JPA 2027" /></div>
+        <div class="form-row">
+          <div class="form-group"><label for="penData">Data</label><input type="date" id="penData" required /></div>
+          <div class="form-group"><label for="penHora">Horário</label><input type="time" id="penHora" /></div>
+        </div>
+        <div class="form-group"><label for="penLocal">Local</label><input type="text" id="penLocal" required /></div>
+        <div class="form-row">
+          <div class="form-group"><label for="penFaixa">Categoria / Faixa etária</label><input type="text" id="penFaixa" placeholder="Ex.: Adulto / 17 a 28 anos" /></div>
+          <div class="form-group"><label for="penVagas">Vagas</label><input type="text" id="penVagas" placeholder="Ex.: 25 vagas" /></div>
+        </div>
+        <div class="form-group"><label for="penStatus">Status</label><select id="penStatus"><option value="Aberta">Aberta</option><option value="Encerrada">Encerrada</option></select></div>
+        <div class="form-group"><label for="penReq">Requisitos / O que levar</label><textarea id="penReq"></textarea></div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">Salvar Peneira</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: JOGO (COM TOGGLE 🏆 JOGO VALENDO TÍTULO) -->
+  <div id="jogoModal" class="modal-backdrop hidden" onclick="backdropClose(event,'jogoModal')">
+    <div class="modal">
+      <div class="modal-head"><div class="modal-title" id="jogoModalTitle">Registrar Jogo</div><button type="button" class="btn btn-dark btn-sm" onclick="closeModal('jogoModal')">✕</button></div>
+      <form onsubmit="saveJogo(event)">
+        <input type="hidden" id="jgId" />
+        <div class="form-row">
+          <div class="form-group"><label for="jgAdv">Adversário *</label><input type="text" id="jgAdv" required /></div>
+          <div class="form-group"><label for="jgData">Data *</label><input type="date" id="jgData" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="jgGF">Placar FÚRIA JPA</label><input type="number" id="jgGF" min="0" required value="0" /></div>
+          <div class="form-group"><label for="jgGA">Placar Adversário</label><input type="number" id="jgGA" min="0" required value="0" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="jgComp">Competição</label><input type="text" id="jgComp" placeholder="Ex.: Copa Jacarepaguá" /></div>
+          <div class="form-group"><label for="jgMando">Mando</label><select id="jgMando"><option value="Casa">Casa</option><option value="Fora">Fora</option></select></div>
+        </div>
+        <div class="form-group"><label for="jgLocal">Local</label><input type="text" id="jgLocal" placeholder="Ex.: Arena JPA" /></div>
+        <div class="form-group"><label for="jgObs">Observações (opcional)</label><textarea id="jgObs"></textarea></div>
+
+        <div class="title-toggle-box">
+          <label class="title-toggle-label" for="jgValendoTitulo">
+            <span>🏆 Jogo valendo título</span>
+            <span class="switch-wrap">
+              <input type="checkbox" id="jgValendoTitulo" onchange="toggleTitleFields()" />
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+          <div class="title-extra-fields" id="titleExtraFields">
+            <div class="form-group"><label for="jgNomeTitulo">Nome do Título / Taça</label><input type="text" id="jgNomeTitulo" placeholder="Ex.: Copa Jacarepaguá 2026" /></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="jgFase">Fase</label>
+                <select id="jgFase">
+                  <option value="Final">Final</option>
+                  <option value="Decisão de Pontos">Decisão de Pontos</option>
+                  <option value="Supercopa">Supercopa</option>
+                  <option value="Jogo Único">Jogo Único</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="jgDesfecho">Desfecho</label>
+                <select id="jgDesfecho">
+                  <option value="A disputar">A disputar / Pendente</option>
+                  <option value="Campeão">Campeão</option>
+                  <option value="Vice-campeão">Vice-campeão</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-gold" style="width:100%;">Salvar Jogo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TÍTULO -->
+  <div id="tituloModal" class="modal-backdrop hidden" onclick="backdropClose(event,'tituloModal')">
+    <div class="modal">
+      <div class="modal-head"><div class="modal-title" id="tituloModalTitle">Adicionar Título</div><button type="button" class="btn btn-dark btn-sm" onclick="closeModal('tituloModal')">✕</button></div>
+      <form onsubmit="saveTitulo(event)">
+        <input type="hidden" id="titId" />
+        <div class="form-group"><label for="titNome">Nome do título</label><input type="text" id="titNome" required /></div>
+        <div class="form-row">
+          <div class="form-group"><label for="titAno">Ano</label><input type="number" id="titAno" min="1990" max="2100" required value="2026" /></div>
+          <div class="form-group"><label for="titComp">Competição</label><input type="text" id="titComp" placeholder="Ex.: Copa Fut 7 JPA" /></div>
+        </div>
+        <div class="form-group"><label for="titDesc">Descrição</label><textarea id="titDesc"></textarea></div>
+        <div class="form-group">
+          <label>Foto da taça / time campeão (upload comprimido ou URL)</label>
+          <input type="file" id="titFotoFile" accept="image/*" onchange="handleImageUpload(event,'titulo','titFotoPreview',700,0.72)" />
+          <input type="url" id="titFotoUrl" placeholder="https://... (opcional)" style="margin-top:8px;" />
+          <img id="titFotoPreview" class="upload-preview hidden" alt="Prévia do troféu" />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">Salvar Título</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CAMISA -->
+  <div id="camisaModal" class="modal-backdrop hidden" onclick="backdropClose(event,'camisaModal')">
+    <div class="modal">
+      <div class="modal-head"><div class="modal-title" id="camisaModalTitle">Editar Camisa</div><button type="button" class="btn btn-dark btn-sm" onclick="closeModal('camisaModal')">✕</button></div>
+      <form onsubmit="saveCamisa(event)">
+        <input type="hidden" id="camId" />
+        <div class="form-group"><label for="camNome">Nome da camisa</label><input type="text" id="camNome" required placeholder="Ex.: Camisa 1 Goleiro" /></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="camCat">Categoria</label>
+            <select id="camCat">
+              <option value="Linha">Linha</option>
+              <option value="Goleiro">Goleiro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="camStatus">Status</label>
+            <select id="camStatus">
+              <option value="Disponível">Disponível</option>
+              <option value="Sob encomenda">Sob encomenda</option>
+              <option value="Esgotada">Esgotada</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="camPreco">Preço (R$)</label><input type="number" id="camPreco" step="0.01" min="0" value="89.90" /></div>
+          <div class="form-group"><label for="camTam">Tamanhos (vírgula)</label><input type="text" id="camTam" value="P, M, G, GG, XGG" /></div>
+        </div>
+        <div class="form-group">
+          <label for="camModelo">Mockup SVG (quando sem foto)</label>
+          <select id="camModelo">
+            <option value="linha-1">Camisa 1 (Preta & Dourada)</option>
+            <option value="linha-2">Camisa 2 (Dourada & Preta)</option>
+            <option value="gk-1">Camisa 1 Goleiro (Grafite & Dourado)</option>
+            <option value="gk-2">Camisa 2 Goleiro (Off-white, Preto & Dourado)</option>
+          </select>
+        </div>
+        <div class="form-group"><label for="camDesc">Descrição</label><textarea id="camDesc"></textarea></div>
+        <div class="form-group">
+          <label>Foto real da camisa (upload comprimido ou URL)</label>
+          <input type="file" id="camFotoFile" accept="image/*" onchange="handleImageUpload(event,'camisa','camFotoPreview',700,0.72)" />
+          <input type="url" id="camFotoUrl" placeholder="https://... (opcional)" style="margin-top:8px;" />
+          <img id="camFotoPreview" class="upload-preview hidden" alt="Prévia da camisa" />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">Salvar Camisa</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PATROCINADOR -->
+  <div id="patrocinadorModal" class="modal-backdrop hidden" onclick="backdropClose(event,'patrocinadorModal')">
+    <div class="modal">
+      <div class="modal-head"><div class="modal-title" id="patrocinadorModalTitle">Adicionar Patrocinador</div><button type="button" class="btn btn-dark btn-sm" onclick="closeModal('patrocinadorModal')">✕</button></div>
+      <form onsubmit="savePatrocinador(event)">
+        <input type="hidden" id="patId" />
+        <div class="form-row">
+          <div class="form-group"><label for="patNome">Empresa / Marca</label><input type="text" id="patNome" required /></div>
+          <div class="form-group">
+            <label for="patNivel">Nível / Cota</label>
+            <select id="patNivel">
+              <option value="Master">Patrocinador Master</option>
+              <option value="Oficial">Oficial</option>
+              <option value="Apoiador">Apoiador</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label for="patSeg">Segmento</label><input type="text" id="patSeg" placeholder="Ex.: Alimentação, Barbearia, Esportes" /></div>
+        <div class="form-group"><label for="patDesc">Descrição curta</label><input type="text" id="patDesc" /></div>
+        <div class="form-group"><label for="patLink">Link ou @Instagram (opcional)</label><input type="text" id="patLink" placeholder="@empresa ou https://..." /></div>
+        <div class="form-group">
+          <label>Logo (upload comprimido ou URL)</label>
+          <input type="file" id="patFotoFile" accept="image/*" onchange="handleImageUpload(event,'patrocinador','patFotoPreview',520,0.78)" />
+          <input type="url" id="patFotoUrl" placeholder="https://... (opcional)" style="margin-top:8px;" />
+          <img id="patFotoPreview" class="upload-preview hidden" alt="Prévia da logo" />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">Salvar Patrocinador</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO -->
+  <div id="confirmModal" class="modal-backdrop hidden" onclick="backdropClose(event,'confirmModal')">
+    <div class="modal" style="max-width:400px;text-align:center;">
+      <div class="modal-title" style="margin-bottom:10px;" id="confirmTitle">Confirmar</div>
+      <p class="muted" style="font-size:0.9rem;margin-bottom:20px;" id="confirmMessage">Tem certeza?</p>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn btn-dark" style="flex:1;" onclick="closeModal('confirmModal')">Cancelar</button>
+        <button type="button" class="btn btn-danger" style="flex:1;" id="confirmOkBtn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox" class="lightbox hidden" onclick="closeLightbox()">
+    <button type="button" class="btn btn-dark btn-sm" style="position:absolute;top:16px;right:16px;" onclick="closeLightbox()">✕ Fechar</button>
+    <img id="lightboxImg" src="" alt="Visualização ampliada" />
+    <div id="lightboxCaption" class="lightbox-caption"></div>
+  </div>
+
+  <div id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       FIREBASE_OPTIONAL_CONFIG (DESATIVADO POR PADRÃO — ZERO ERRO DE API KEY)
+       Quando quiser conectar em produção ao projeto furia-jpa-2, preencha seu
+       config real aqui e ative os imports do Firebase SDK.
+    ========================================================================= */
+    // const FIREBASE_OPTIONAL_CONFIG = {
+    //   apiKey: "SUA_API_KEY_REAL",
+    //   authDomain: "furia-jpa-2.firebaseapp.com",
+    //   projectId: "furia-jpa-2",
+    //   appId: "SEU_APP_ID"
+    // };
+
+    const DEFAULT_SHIELD_SVG = `
+      <svg viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Escudo FÚRIA JPA">
+        <defs>
+          <linearGradient id="fgold" x1="0" y1="0" x2="240" y2="280" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f0c96f"/>
+            <stop offset="50%" stop-color="#e0b154"/>
+            <stop offset="100%" stop-color="#b8892e"/>
+          </linearGradient>
+        </defs>
+        <path d="M120 10 L218 42 L206 168 C198 214 166 244 120 268 C74 244 42 214 34 168 L22 42 Z" fill="#000000" stroke="url(#fgold)" stroke-width="6.5"/>
+        <path d="M120 24 L204 51 L193 165 C186 205 159 232 120 253 C81 232 54 205 47 165 L36 51 Z" fill="#050504" stroke="url(#fgold)" stroke-width="2.5"/>
+        <text x="120" y="77" text-anchor="middle" fill="url(#fgold)" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="46" letter-spacing="4">FÚRIA</text>
+        <line x1="48" y1="96" x2="86" y2="96" stroke="url(#fgold)" stroke-width="3"/>
+        <text x="120" y="103" text-anchor="middle" fill="url(#fgold)" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="23" letter-spacing="5">JPA</text>
+        <line x1="154" y1="96" x2="192" y2="96" stroke="url(#fgold)" stroke-width="3"/>
+        <g fill="url(#fgold)" transform="translate(8,8)">
+          <path d="M108 110 C122 106 138 110 150 120 C142 117 136 119 130 122 C142 124 156 132 162 146 C152 141 144 140 137 142 C152 150 160 166 158 184 C149 174 142 169 134 167 C142 178 144 192 138 206 C132 195 127 188 121 183 C124 195 121 208 112 218 C110 206 106 197 100 190 C99 200 94 209 86 216 C87 204 86 193 82 184 C74 188 68 185 65 178 C69 177 73 175 76 171 C66 172 58 168 55 160 C61 160 66 158 70 154 C60 154 54 149 54 142 C58 140 62 138 66 135 C70 126 78 118 89 114 C94 111 101 110 108 110 Z"/>
+          <path d="M62 140 L78 138 L83 145 L72 150 L62 148 Z" fill="#000000"/>
+          <path d="M58 156 L77 153 L81 162 L66 168 L58 162 Z" fill="#000000"/>
+          <polygon points="73,138 77,145 79,138" fill="#e0b154"/>
+          <polygon points="72,163 76,156 79,161" fill="#e0b154"/>
+          <circle cx="88" cy="130" r="3" fill="#000000"/>
+        </g>
+      </svg>
+    `;
+
+    const TROPHY_SVG = `
+      <svg viewBox="0 0 120 120" width="90" height="90" xmlns="http://www.w3.org/2000/svg" aria-label="Troféu">
+        <defs><linearGradient id="tg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f0c96f"/><stop offset="55%" stop-color="#e0b154"/><stop offset="100%" stop-color="#b8892e"/></linearGradient></defs>
+        <path d="M36 24 H84 V48 C84 66 72 76 60 78 C48 76 36 66 36 48 Z" fill="url(#tg)"/>
+        <path d="M36 30 H24 C24 46 30 56 38 56" fill="none" stroke="url(#tg)" stroke-width="5"/>
+        <path d="M84 30 H96 C96 46 90 56 82 56" fill="none" stroke="url(#tg)" stroke-width="5"/>
+        <rect x="54" y="76" width="12" height="16" fill="url(#tg)"/>
+        <rect x="40" y="92" width="40" height="10" rx="3" fill="url(#tg)"/>
+      </svg>
+    `;
+
+    function buildShirtSVG(modelo) {
+      // 4 mockups SVG distintos: Linha 1, Linha 2, Goleiro 1, Goleiro 2
+      if (modelo === "linha-2") {
+        // Camisa 2: reserva dourada/amarela com detalhes pretos
+        return `
+          <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Camisa 2">
+            <path d="M74 26 L42 50 L14 84 L46 112 L62 88 L62 198 L158 198 L158 88 L174 112 L206 84 L178 50 L146 26 L128 38 C120 44 100 44 92 38 Z" fill="#e0b154" stroke="#0a0a0a" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M42 50 L74 26 L86 38 L58 76 Z" fill="#0a0a0a"/>
+            <path d="M178 50 L146 26 L134 38 L162 76 Z" fill="#0a0a0a"/>
+            <path d="M88 30 C98 46 122 46 132 30" fill="none" stroke="#0a0a0a" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M14 84 L46 112 L52 104 L20 76 Z" fill="#0a0a0a"/>
+            <path d="M206 84 L174 112 L168 104 L200 76 Z" fill="#0a0a0a"/>
+            <path d="M132 72 L144 76 L142 89 C141 94 137 97 132 100 C127 97 123 94 122 89 L120 76 Z" fill="#000000" stroke="#f0c96f" stroke-width="1.8"/>
+            <text x="132" y="88" text-anchor="middle" fill="#e0b154" font-family="Barlow Condensed, sans-serif" font-size="8" font-weight="800">FJ</text>
+          </svg>`;
+      }
+      if (modelo === "gk-1") {
+        // Camisa 1 Goleiro: grafite/chumbo escuro #1f2226 + diagonal sutil + detalhes #e0b154
+        return `
+          <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Camisa 1 Goleiro">
+            <defs>
+              <pattern id="gkDiag" width="12" height="12" patternTransform="rotate(35)" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="0" x2="0" y2="12" stroke="#e0b154" stroke-width="2" opacity="0.14"/>
+              </pattern>
+            </defs>
+            <path d="M74 26 L42 50 L14 84 L46 112 L62 88 L62 198 L158 198 L158 88 L174 112 L206 84 L178 50 L146 26 L128 38 C120 44 100 44 92 38 Z" fill="#1f2226" stroke="#e0b154" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M62 88 L158 88 L158 198 L62 198 Z" fill="url(#gkDiag)"/>
+            <path d="M14 84 L46 112 L54 101 L22 73 Z" fill="#e0b154"/>
+            <path d="M206 84 L174 112 L166 101 L198 73 Z" fill="#e0b154"/>
+            <path d="M88 30 C98 46 122 46 132 30" fill="none" stroke="#e0b154" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M132 72 L144 76 L142 89 C141 94 137 97 132 100 C127 97 123 94 122 89 L120 76 Z" fill="#000000" stroke="#e0b154" stroke-width="1.8"/>
+            <text x="132" y="88" text-anchor="middle" fill="#e0b154" font-family="Barlow Condensed, sans-serif" font-size="8" font-weight="800">GK</text>
+            <rect x="76" y="75" width="22" height="14" rx="3" fill="none" stroke="#e0b154" stroke-width="1.5"/>
+            <text x="87" y="85" text-anchor="middle" fill="#e0b154" font-family="Barlow Condensed, sans-serif" font-size="8" font-weight="800">1</text>
+          </svg>`;
+      }
+      if (modelo === "gk-2") {
+        // Camisa 2 Goleiro: off-white/champanhe #ece6d8 com mangas pretas e frisos dourados
+        return `
+          <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Camisa 2 Goleiro">
+            <path d="M74 26 L42 50 L14 84 L46 112 L62 88 L62 198 L158 198 L158 88 L174 112 L206 84 L178 50 L146 26 L128 38 C120 44 100 44 92 38 Z" fill="#ece6d8" stroke="#e0b154" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M42 50 L14 84 L46 112 L62 88 L62 62 Z" fill="#0a0a0a"/>
+            <path d="M178 50 L206 84 L174 112 L158 88 L158 62 Z" fill="#0a0a0a"/>
+            <path d="M14 84 L46 112 L52 104 L20 76 Z" fill="#e0b154"/>
+            <path d="M206 84 L174 112 L168 104 L200 76 Z" fill="#e0b154"/>
+            <path d="M88 30 C98 46 122 46 132 30" fill="none" stroke="#0a0a0a" stroke-width="5.5" stroke-linecap="round"/>
+            <line x1="62" y1="126" x2="158" y2="126" stroke="#e0b154" stroke-width="2.5"/>
+            <path d="M132 72 L144 76 L142 89 C141 94 137 97 132 100 C127 97 123 94 122 89 L120 76 Z" fill="#000000" stroke="#e0b154" stroke-width="1.8"/>
+            <text x="132" y="88" text-anchor="middle" fill="#e0b154" font-family="Barlow Condensed, sans-serif" font-size="8" font-weight="800">GK</text>
+          </svg>`;
+      }
+      // Camisa 1 (padrão): titular preta com gola e punhos dourados
+      return `
+        <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Camisa 1">
+          <path d="M74 26 L42 50 L14 84 L46 112 L62 88 L62 198 L158 198 L158 88 L174 112 L206 84 L178 50 L146 26 L128 38 C120 44 100 44 92 38 Z" fill="#0a0a0a" stroke="#e0b154" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M88 30 C98 46 122 46 132 30" fill="none" stroke="#e0b154" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M14 84 L46 112 L52 104 L20 76 Z" fill="#e0b154"/>
+          <path d="M206 84 L174 112 L168 104 L200 76 Z" fill="#e0b154"/>
+          <path d="M62 114 L158 114 L158 122 L62 122 Z" fill="#e0b154" opacity="0.22"/>
+          <path d="M132 72 L144 76 L142 89 C141 94 137 97 132 100 C127 97 123 94 122 89 L120 76 Z" fill="#000000" stroke="#e0b154" stroke-width="1.8"/>
+          <text x="132" y="88" text-anchor="middle" fill="#e0b154" font-family="Barlow Condensed, sans-serif" font-size="8" font-weight="800">FJ</text>
+        </svg>`;
+    }
+
+    const DEFAULT_CAMISAS = [
+      { id: "c1", nome: "Camisa 1", categoria: "Linha", modelo: "linha-1", preco: 89.90, tamanhos: ["P","M","G","GG","XGG"], status: "Disponível", descricao: "Manto titular oficial em preto absoluto com gola, punhos e escudo FÚRIA JPA em dourado.", fotoDataUrl: "" },
+      { id: "c2", nome: "Camisa 2", categoria: "Linha", modelo: "linha-2", preco: 89.90, tamanhos: ["P","M","G","GG","XGG"], status: "Disponível", descricao: "Manto reserva em amarelo/dourado com recortes esportivos em preto e escudo FÚRIA JPA.", fotoDataUrl: "" },
+      { id: "c3", nome: "Camisa 1 Goleiro", categoria: "Goleiro", modelo: "gk-1", preco: 94.90, tamanhos: ["P","M","G","GG","XGG"], status: "Disponível", descricao: "Uniforme titular de goleiro em grafite chumbo com padrão diagonal sutil e detalhes dourados.", fotoDataUrl: "" },
+      { id: "c4", nome: "Camisa 2 Goleiro", categoria: "Goleiro", modelo: "gk-2", preco: 94.90, tamanhos: ["P","M","G","GG","XGG"], status: "Disponível", descricao: "Uniforme reserva de goleiro em off-white champanhe com mangas pretas e frisos dourados.", fotoDataUrl: "" }
+    ];
+
+    const DEFAULT_CONFIG = {
+      nome: "FÚRIA JPA",
+      location: "Jacarepaguá - RJ",
+      slogan: "Garra, Raça e Tradição em Jacarepaguá.",
+      whatsapp: "5521999999999",
+      instagram: "@furiajpa",
+      pixKey: "contato@furiajpa.com.br",
+      pixReceiver: "FURIA JPA",
+      pixCity: "RIO DE JANEIRO",
+      memberPrice: 5.00,
+      benefits: [
+        "Descontos exclusivos nos mantos oficiais (linha e goleiro)",
+        "Nome no mural oficial de sócios do FÚRIA JPA",
+        "Participação em sorteios e ações especiais do clube",
+        "Apoio direto a bolas, quadras, uniformes e campeonatos"
+      ],
+      logoDataUrl: "",
+      adminEmails: ["carlos20101801@gmail.com", "joaoximenesrj@gmail.com", "admin@furiajpa.local"]
+    };
+
+    const SEED_DATA = {
+      elenco: [
+        { id: "e1", nome: "Rafael Mendes", posicao: "Goleiro", numero: 1, fotoDataUrl: "" },
+        { id: "e2", nome: "Thiago Rocha", posicao: "Defesa", numero: 4, fotoDataUrl: "" },
+        { id: "e3", nome: "Gabriel Costa", posicao: "Defesa", numero: 6, fotoDataUrl: "" },
+        { id: "e4", nome: "Diego Souza", posicao: "Meio-campo", numero: 5, fotoDataUrl: "" },
+        { id: "e5", nome: "Lucas Ferreira", posicao: "Meio-campo", numero: 10, fotoDataUrl: "" },
+        { id: "e6", nome: "Matheus Lima", posicao: "Ataque", numero: 9, fotoDataUrl: "" }
+      ],
+      peneiras: [
+        { id: "p1", titulo: "Peneira Oficial FÚRIA JPA 2027", data: "2027-01-16", horario: "16:00", local: "Arena Jacarepaguá — RJ", faixa: "17 a 28 anos", vagas: "25 vagas", requisitos: "Chuteira society, caneleira, documento com foto e água.", status: "Aberta" }
+      ],
+      jogos: [
+        { id: "j1", data: "2026-12-20", adversario: "Unidos da Taquara", golsFuria: 3, golsAdv: 1, competicao: "Copa Jacarepaguá 2026", mando: "Casa", local: "Arena JPA", observacoes: "Grande final em casa com apoio da torcida.", valendoTitulo: true, nomeTitulo: "Copa Jacarepaguá 2026", fase: "Final", desfecho: "Campeão" },
+        { id: "j2", data: "2026-12-12", adversario: "Real Pechincha", golsFuria: 5, golsAdv: 2, competicao: "Copa Jacarepaguá 2026", mando: "Casa", local: "Arena JPA", observacoes: "Classificação garantida para a decisão.", valendoTitulo: false, nomeTitulo: "", fase: "", desfecho: "" },
+        { id: "j3", data: "2026-12-05", adversario: "Freguesia FC", golsFuria: 2, golsAdv: 2, competicao: "Amistoso", mando: "Fora", local: "Freguesia", observacoes: "Partida equilibrada.", valendoTitulo: false, nomeTitulo: "", fase: "", desfecho: "" },
+        { id: "j4", data: "2026-11-28", adversario: "Atlético Anil", golsFuria: 1, golsAdv: 2, competicao: "Amistoso", mando: "Fora", local: "Anil", observacoes: "Teste de elenco antes do mata-mata.", valendoTitulo: false, nomeTitulo: "", fase: "", desfecho: "" }
+      ],
+      titulos: [
+        { id: "t1", nome: "Copa Jacarepaguá 2026", ano: "2026", competicao: "Copa Jacarepaguá", descricao: "Conquista invicta na final contra o Unidos da Taquara (3 x 1).", fotoDataUrl: "" }
+      ],
+      camisas: structuredClone(DEFAULT_CAMISAS),
+      membros: [
+        { id: "m1", nome: "João Pedro Silva", email: "joao@exemplo.com", whatsapp: "(21) 98888-1122", status: "Ativo" }
+      ],
+      patrocinadores: [
+        { id: "pt1", nome: "Espaço Aberto — Master", nivel: "Master", segmento: "Patrocinador Master", descricao: "Sua marca no peito dos mantos do FÚRIA JPA.", link: "", fotoDataUrl: "" },
+        { id: "pt2", nome: "Barbearia JPA", nivel: "Oficial", segmento: "Beleza & Estilo", descricao: "Parceiro oficial da resenha pós-jogo.", link: "@barbeariajpa", fotoDataUrl: "" },
+        { id: "pt3", nome: "Arena Jacarepaguá", nivel: "Apoiador", segmento: "Esportes", descricao: "Apoio de quadra e estrutura esportiva.", link: "", fotoDataUrl: "" }
+      ]
+    };
+
+    const LS_KEY = "furia_jpa_state_v4";
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const safeUrl = (u) => { const s = String(u || "").trim(); return (/^https?:\/\//i.test(s) || /^data:image\//i.test(s)) ? s : ""; };
+    const formatDateBR = (iso) => { if (!iso) return ""; const [y, m, d] = String(iso).split("-"); return (y && m && d) ? `${d}/${m}/${y}` : iso; };
+    const formatMoney = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const formatWaDigits = (n) => { const d = String(n || "").replace(/\D/g, ""); if (!d) return ""; return (d.length === 10 || d.length === 11) ? "55" + d : d; };
+    const formatPhoneDisplay = (n) => {
+      let d = String(n || "").replace(/\D/g, "");
+      if (d.startsWith("55") && d.length >= 12) d = d.slice(2);
+      if (d.length === 11) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+      if (d.length === 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+      return String(n || "").trim();
+    };
+    const normalizeInsta = (raw) => {
+      const s = String(raw || "").trim();
+      if (!s) return { label: "", url: "" };
+      if (/^https?:\/\//i.test(s)) return { label: s.replace(/^https?:\/\/(www\.)?/i, ""), url: s };
+      const h = s.replace(/^@/, "").replace(/\s+/g, "");
+      return { label: `@${h}`, url: `https://instagram.com/${encodeURIComponent(h)}` };
+    };
+    const normalizeLink = (raw) => {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (s.startsWith("@")) return `https://instagram.com/${encodeURIComponent(s.slice(1))}`;
+      return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+    };
+
+    let state = { config: { ...DEFAULT_CONFIG }, elenco: [], peneiras: [], jogos: [], titulos: [], camisas: [], membros: [], patrocinadores: [], user: null };
+    let elencoFilter = "Todos", histFilter = "todos", camisaFilter = "Todas", selectedSizes = {};
+    let pendingUploads = { logo: null, jogador: null, titulo: null, camisa: null, patrocinador: null };
+    let currentPixPayload = "", lightboxRegistry = {}, confirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.config = { ...DEFAULT_CONFIG, ...(parsed.config || {}) };
+          state.elenco = Array.isArray(parsed.elenco) ? parsed.elenco : structuredClone(SEED_DATA.elenco);
+          state.peneiras = Array.isArray(parsed.peneiras) ? parsed.peneiras : structuredClone(SEED_DATA.peneiras);
+          state.jogos = Array.isArray(parsed.jogos) ? parsed.jogos : structuredClone(SEED_DATA.jogos);
+          state.titulos = Array.isArray(parsed.titulos) ? parsed.titulos : structuredClone(SEED_DATA.titulos);
+          state.camisas = (Array.isArray(parsed.camisas) && parsed.camisas.length) ? parsed.camisas : structuredClone(DEFAULT_CAMISAS);
+          state.membros = Array.isArray(parsed.membros) ? parsed.membros : structuredClone(SEED_DATA.membros);
+          state.patrocinadores = Array.isArray(parsed.patrocinadores) ? parsed.patrocinadores : structuredClone(SEED_DATA.patrocinadores);
+          state.user = parsed.user || null;
+          return;
+        }
+      } catch {}
+      state = { config: { ...DEFAULT_CONFIG }, ...structuredClone(SEED_DATA), user: null };
+      saveState();
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(state));
+      } catch {
+        toast("Limite do localStorage atingido. Use imagens menores ou exporte um backup JSON.", "error");
+      }
+    }
+
+    const isAdmin = () => {
+      if (!state.user) return false;
+      const em = String(state.user.email || "").toLowerCase();
+      return (state.config.adminEmails || []).map(e => String(e).toLowerCase()).includes(em);
+    };
+
+    function toast(msg, type = "") {
+      const el = document.createElement("div");
+      el.className = `toast ${type}`.trim();
+      el.textContent = msg;
+      $("toastContainer").appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+    window.toast = toast;
+
+    function askConfirm(title, message, onOk) {
+      $("confirmTitle").textContent = title;
+      $("confirmMessage").textContent = message;
+      confirmCallback = onOk;
+      openModal("confirmModal");
+    }
+    $("confirmOkBtn").addEventListener("click", () => {
+      closeModal("confirmModal");
+      if (typeof confirmCallback === "function") { const fn = confirmCallback; confirmCallback = null; fn(); }
+    });
+
+    /* PIX BR CODE EMV + CRC16-CCITT */
+    function emvField(id, val) { const v = String(val); return id + String(v.length).padStart(2, "0") + v; }
+    function crc16ccitt(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) { crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1); crc &= 0xFFFF; }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+    function cleanAscii(s, maxLen) {
+      return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9 ]/g, " ").trim().toUpperCase().slice(0, maxLen) || "FURIA JPA";
+    }
+    function generatePixPayload({ key, receiver, city, amount }) {
+      const k = String(key || "").trim();
+      if (!k) return "";
+      const amt = Number(amount || 0);
+      const body =
+        emvField("00", "01") +
+        emvField("26", emvField("00", "br.gov.bcb.pix") + emvField("01", k)) +
+        emvField("52", "0000") + emvField("53", "986") +
+        (amt > 0 ? emvField("54", amt.toFixed(2)) : "") +
+        emvField("58", "BR") +
+        emvField("59", cleanAscii(receiver, 25)) +
+        emvField("60", cleanAscii(city, 15)) +
+        emvField("62", emvField("05", "FURIAJPA")) + "6304";
+      return body + crc16ccitt(body);
+    }
+    function copyTextSafe(text, okMsg) {
+      if (!text) return toast("Nada para copiar.", "error");
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast(okMsg, "success"); } catch { toast("Não foi possível copiar.", "error"); }
+      ta.remove();
+    }
+
+    /* COMPRESSÃO DE IMAGENS (MAX ~700px, JPEG q=0.72) */
+    function handleImageUpload(ev, key, previewId, maxWidth = 700, quality = 0.72) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          pendingUploads[key] = dataUrl;
+          const prev = $(previewId); prev.src = dataUrl; prev.classList.remove("hidden");
+          toast("Imagem comprimida e pronta para salvar!", "success");
+        };
+        img.onerror = () => toast("Erro ao ler a imagem.", "error");
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    const getMatchResult = (j) => {
+      const gf = Number(j.golsFuria || 0), ga = Number(j.golsAdv || 0);
+      if (gf > ga) return "V";
+      if (gf < ga) return "D";
+      return "E";
+    };
+    const sortJogos = (list) => list.slice().sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));
+
+    function matchCardHTML(j, compact = false) {
+      const adm = isAdmin(), isTitle = Boolean(j.valendoTitulo), r = getMatchResult(j);
+      const resBadge = r === "V" ? `<span class="badge badge-win">Vitória</span>` : r === "D" ? `<span class="badge badge-loss">Derrota</span>` : `<span class="badge badge-draw">Empate</span>`;
+      let outcomeBadge = "";
+      if (isTitle) {
+        if (j.desfecho === "Campeão") outcomeBadge = `<span class="badge badge-gold-solid">🏆 CAMPEÃO</span>`;
+        else if (j.desfecho === "Vice-campeão") outcomeBadge = `<span class="badge badge-silver">🥈 VICE-CAMPEÃO</span>`;
+        else outcomeBadge = `<span class="badge badge-gold">⏳ A DISPUTAR</span>`;
+      }
+      return `
+        <article class="match-card ${isTitle ? "title-match" : ""}">
+          ${isTitle ? `
+            <div class="title-banner-row">
+              <div class="title-trophy-line">🏆 <span>${escapeHtml(j.nomeTitulo || j.competicao || "Decisão")}</span>${j.fase ? ` <span class="muted" style="font-size:0.86rem;font-weight:600;">• ${escapeHtml(j.fase)}</span>` : ""}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <span class="badge badge-gold">🏆 JOGO VALENDO TÍTULO</span>
+                ${outcomeBadge}
+              </div>
+            </div>` : ""}
+          <div class="match-top">
+            <span>📅 ${escapeHtml(formatDateBR(j.data))}${j.competicao ? ` • ${escapeHtml(j.competicao)}` : ""}${j.mando ? ` • ${escapeHtml(j.mando)}` : ""}${j.local ? ` • 📍 ${escapeHtml(j.local)}` : ""}</span>
+            ${resBadge}
+          </div>
+          <div class="match-score-row">
+            <div class="team-name team-home">${escapeHtml(state.config.nome || "FÚRIA JPA")}</div>
+            <div class="score-box"><span>${Number(j.golsFuria || 0)}</span><span class="sep">×</span><span>${Number(j.golsAdv || 0)}</span></div>
+            <div class="team-name team-away">${escapeHtml(j.adversario)}</div>
+          </div>
+          ${!compact && j.observacoes ? `<div class="match-notes">📝 ${escapeHtml(j.observacoes)}</div>` : ""}
+          ${(isTitle && j.desfecho === "Campeão" && !compact) || (adm && !compact) ? `
+            <div class="admin-actions">
+              ${isTitle && j.desfecho === "Campeão" ? `<button type="button" class="btn btn-gold btn-xs" onclick="switchTab('titulos')">🏆 Ver na aba Títulos</button>` : ""}
+              ${adm ? `<button type="button" class="btn btn-outline btn-xs" onclick="openJogoModal('${escapeHtml(j.id)}')">✏️ Editar</button><button type="button" class="btn btn-danger btn-xs" onclick="askDeleteJogo('${escapeHtml(j.id)}')">🗑 Excluir</button>` : ""}
+            </div>` : ""}
+        </article>`;
+    }
+
+    function shirtCardHTML(c, compact = false) {
+      const adm = isAdmin(), img = safeUrl(c.fotoDataUrl), cat = c.categoria || "Linha";
+      const sizes = (Array.isArray(c.tamanhos) && c.tamanhos.length) ? c.tamanhos : ["P","M","G","GG","XGG"];
+      const chosen = (selectedSizes[c.id] && sizes.includes(selectedSizes[c.id])) ? selectedSizes[c.id] : sizes[0];
+      selectedSizes[c.id] = chosen;
+      const st = c.status || "Disponível";
+      const stBadge = st === "Disponível" ? "badge-win" : st === "Sob encomenda" ? "badge-draw" : "badge-loss";
+      return `
+        <article class="media-card gold-border">
+          <div class="media-img-wrap shirt-wrap">
+            ${cat === "Goleiro" ? `<span class="badge badge-gold-solid shirt-corner-badge">GOLEIRO</span>` : ""}
+            ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(c.nome)}" loading="lazy" />` : buildShirtSVG(c.modelo)}
+          </div>
+          <div class="media-body">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+              <h3 class="media-title">${escapeHtml(c.nome)}</h3>
+              <span class="badge ${stBadge}" style="font-size:0.62rem;">${escapeHtml(st)}</span>
+            </div>
+            <div class="media-price">${formatMoney(c.preco)}</div>
+            ${!compact && c.descricao ? `<p class="muted" style="font-size:0.81rem;">${escapeHtml(c.descricao)}</p>` : ""}
+            <div>
+              <div class="muted" style="font-size:0.7rem;text-transform:uppercase;margin-bottom:5px;">Tamanho:</div>
+              <div class="size-picker">${sizes.map(s => `<button type="button" class="size-btn ${chosen === s ? "active" : ""}" onclick="pickSize('${escapeHtml(c.id)}','${escapeHtml(s)}')">${escapeHtml(s)}</button>`).join("")}</div>
+            </div>
+            <div class="media-footer">
+              ${st === "Esgotada"
+                ? `<button type="button" class="btn btn-dark btn-sm" disabled>Esgotada</button>`
+                : `<button type="button" class="btn btn-whatsapp btn-sm" onclick="buyShirt('${escapeHtml(c.id)}')">Comprar pelo WhatsApp</button>`}
+              ${adm && !compact ? `<div class="admin-actions"><button type="button" class="btn btn-outline btn-xs" style="flex:1;" onclick="openCamisaModal('${escapeHtml(c.id)}')">Editar</button><button type="button" class="btn btn-danger btn-xs" onclick="askDeleteCamisa('${escapeHtml(c.id)}')">Excluir</button></div>` : ""}
+            </div>
+          </div>
+        </article>`;
+    }
+
+    /* RENDERIZAÇÃO */
+    function renderShields() {
+      const url = safeUrl(state.config.logoDataUrl);
+      document.querySelectorAll("[data-shield-slot]").forEach(slot => {
+        slot.textContent = "";
+        if (url) {
+          const img = document.createElement("img"); img.src = url; img.alt = "Escudo FÚRIA JPA";
+          img.onerror = () => { slot.innerHTML = DEFAULT_SHIELD_SVG; };
+          slot.appendChild(img);
+        } else slot.innerHTML = DEFAULT_SHIELD_SVG;
+      });
+    }
+
+    function renderAll() {
+      lightboxRegistry = {};
+      const adm = isAdmin();
+      document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !adm));
+      $("adminBar").classList.toggle("hidden", !adm);
+      if (adm) $("adminEmailLabel").textContent = state.user?.email || "";
+
+      const name = state.config.nome || "FÚRIA JPA";
+      $("brandClubName").textContent = name.toUpperCase();
+      $("brandClubSub").textContent = state.config.location || "Jacarepaguá • RJ";
+      $("heroClubName").textContent = name.toUpperCase();
+      $("heroLocation").textContent = state.config.location || "Jacarepaguá • RJ";
+      $("heroSlogan").textContent = state.config.slogan || "";
+      $("footerClubName").textContent = name.toUpperCase();
+      $("footerLocation").textContent = state.config.location || "Jacarepaguá - RJ";
+      $("footerSlogan").textContent = state.config.slogan || "";
+
+      $("navLoginBtn").classList.toggle("hidden", Boolean(state.user));
+      $("navUserChip").classList.toggle("hidden", !state.user);
+      if (state.user) {
+        const uName = state.user.name || state.user.email || "Admin";
+        $("navUserName").textContent = `${uName.split(" ")[0]}${adm ? " ★" : ""}`;
+        $("navUserAvatar").textContent = uName.charAt(0).toUpperCase();
+      }
+
+      renderShields();
+      renderHome();
+      renderElenco();
+      renderPeneiras();
+      renderHistorico();
+      renderTitulos();
+      renderCamisas();
+      renderMembros();
+      renderPatrocinadores();
+      renderFooter();
+    }
+
+    function renderHome() {
+      const sorted = sortJogos(state.jogos);
+      $("homeStatJogos").textContent = state.jogos.length;
+      $("homeStatVitorias").textContent = state.jogos.filter(j => getMatchResult(j) === "V").length;
+      $("homeStatTitulos").textContent = state.titulos.length;
+      $("homeStatElenco").textContent = state.elenco.length;
+      $("heroMemberCta").textContent = `Seja Sócio ${formatMoney(state.config.memberPrice)}`;
+
+      const lastGame = sorted[0];
+      $("homeLastMatchCard").innerHTML = lastGame
+        ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+             <span class="muted" style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.08em;">Último Jogo</span>
+             <button type="button" class="btn btn-outline btn-xs" onclick="switchTab('historico')">Ver Histórico</button>
+           </div>${matchCardHTML(lastGame, true)}`
+        : `<div class="muted">Nenhum jogo registrado ainda.</div>`;
+
+      const openP = state.peneiras.find(p => p.status === "Aberta") || state.peneiras[0];
+      $("homeNextPeneiraCard").innerHTML = openP
+        ? `<div class="muted" style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Peneira em Destaque</div>
+           <div class="display gold-text" style="font-size:1.55rem;font-weight:800;line-height:1.1;">${escapeHtml(openP.titulo)}</div>
+           <div class="muted" style="font-size:0.86rem;margin:8px 0 14px;">📅 ${escapeHtml(formatDateBR(openP.data))}${openP.horario ? ` às ${escapeHtml(openP.horario)}` : ""} • 📍 ${escapeHtml(openP.local)}</div>
+           <button type="button" class="btn btn-gold btn-sm" onclick="switchTab('peneiras')">Ver Peneiras</button>`
+        : `<div class="muted">Nenhuma peneira divulgada no momento.</div>`;
+
+      $("homeShirtsPreview").innerHTML = state.camisas.slice(0, 4).map(c => shirtCardHTML(c, true)).join("");
+
+      const activePat = state.patrocinadores.slice(0, 6);
+      $("homeSponsorsStrip").innerHTML = activePat.length
+        ? activePat.map(p => {
+            const img = safeUrl(p.fotoDataUrl), init = String(p.nome || "FJ").slice(0, 2).toUpperCase();
+            return `<div class="sponsor-mini ${p.nivel === "Master" ? "master" : ""}">
+              <div class="sponsor-mini-logo">${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(p.nome)}" />` : `<div class="sponsor-initials">${escapeHtml(init)}</div>`}</div>
+              <strong style="font-size:0.84rem;">${escapeHtml(p.nome)}</strong>
+              <span class="badge ${p.nivel === "Master" ? "badge-gold" : ""}" style="font-size:0.62rem;">${escapeHtml(p.nivel || "Apoiador")}</span>
+            </div>`;
+          }).join("")
+        : `<div class="empty-state">Nenhum patrocinador cadastrado.</div>`;
+    }
+
+    function renderElenco() {
+      const adm = isAdmin();
+      document.querySelectorAll("#elencoFilters .chip").forEach(c => c.classList.toggle("active", c.dataset.pos === elencoFilter));
+      const sortMode = $("elencoSort")?.value || "numero";
+      const posOrder = ["Goleiro","Defesa","Meio-campo","Ataque"];
+      const list = state.elenco
+        .filter(p => elencoFilter === "Todos" || p.posicao === elencoFilter)
+        .slice()
+        .sort((a, b) => sortMode === "posicao"
+          ? posOrder.indexOf(a.posicao) - posOrder.indexOf(b.posicao) || Number(a.numero) - Number(b.numero)
+          : Number(a.numero) - Number(b.numero));
+
+      $("elencoGrid").innerHTML = list.length
+        ? list.map(p => {
+            const img = safeUrl(p.fotoDataUrl), init = String(p.nome || "FJ").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+            return `<article class="player-card">
+              <div class="player-photo-wrap">
+                <div class="player-number-badge">${escapeHtml(p.numero)}</div>
+                ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(p.nome)}" loading="lazy" />` : `<div class="player-fallback-initials">${escapeHtml(init)}</div>`}
+              </div>
+              <div class="player-body">
+                <span class="badge badge-gold" style="align-self:flex-start;">${escapeHtml(p.posicao)}</span>
+                <h3 class="player-name">${escapeHtml(p.nome)}</h3>
+                ${adm ? `<div class="admin-actions" style="margin-top:auto;"><button type="button" class="btn btn-outline btn-xs" style="flex:1;" onclick="openJogadorModal('${escapeHtml(p.id)}')">Editar</button><button type="button" class="btn btn-danger btn-xs" onclick="askDeleteJogador('${escapeHtml(p.id)}')">Excluir</button></div>` : ""}
+              </div>
+            </article>`;
+          }).join("")
+        : `<div class="empty-state">Nenhum atleta neste filtro.</div>`;
+    }
+
+    function renderPeneiras() {
+      const adm = isAdmin(), wa = formatWaDigits(state.config.whatsapp);
+      $("peneirasGrid").innerHTML = state.peneiras.length
+        ? state.peneiras.map(p => {
+            const msg = encodeURIComponent(`Olá! Quero me inscrever na peneira *${p.titulo}* (${formatDateBR(p.data)}) do ${state.config.nome || "FÚRIA JPA"}.`);
+            return `<article class="card card-gold" style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span class="badge ${p.status === "Aberta" ? "badge-win" : "badge-loss"}">${escapeHtml(p.status)}</span>
+                ${p.faixa ? `<span class="badge badge-gold">${escapeHtml(p.faixa)}</span>` : ""}
+              </div>
+              <h3 class="display" style="font-size:1.45rem;line-height:1.1;">${escapeHtml(p.titulo)}</h3>
+              <div style="font-size:0.86rem;display:grid;gap:4px;">
+                <span>📅 <strong>${escapeHtml(formatDateBR(p.data))}</strong>${p.horario ? ` às ${escapeHtml(p.horario)}` : ""}</span>
+                <span>📍 ${escapeHtml(p.local)}</span>
+                ${p.vagas ? `<span>👥 ${escapeHtml(p.vagas)}</span>` : ""}
+              </div>
+              ${p.requisitos ? `<p class="muted" style="font-size:0.84rem;">${escapeHtml(p.requisitos)}</p>` : ""}
+              <div style="margin-top:auto;display:grid;gap:8px;padding-top:8px;">
+                <a href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">Inscrever-se pelo WhatsApp</a>
+                ${adm ? `<div class="admin-actions"><button type="button" class="btn btn-outline btn-xs" style="flex:1;" onclick="openPeneiraModal('${escapeHtml(p.id)}')">Editar</button><button type="button" class="btn btn-danger btn-xs" onclick="askDeletePeneira('${escapeHtml(p.id)}')">Excluir</button></div>` : ""}
+              </div>
+            </article>`;
+          }).join("")
+        : `<div class="empty-state">Nenhuma peneira divulgada no momento.</div>`;
+    }
+
+    function renderHistorico() {
+      const counts = { todos: state.jogos.length, V: 0, E: 0, D: 0, titulo: 0 };
+      state.jogos.forEach(j => {
+        if (j.valendoTitulo) counts.titulo++;
+        const r = getMatchResult(j);
+        if (r === "V") counts.V++; else if (r === "E") counts.E++; else if (r === "D") counts.D++;
+      });
+      $("histJogos").textContent = counts.todos;
+      $("histV").textContent = counts.V;
+      $("histE").textContent = counts.E;
+      $("histD").textContent = counts.D;
+      $("histTitulos").textContent = counts.titulo;
+
+      $("histFilters").innerHTML = `
+        <button type="button" class="chip ${histFilter === "todos" ? "active" : ""}" onclick="setHistFilter('todos')">Todos <span class="chip-count">${counts.todos}</span></button>
+        <button type="button" class="chip ${histFilter === "V" ? "active" : ""}" onclick="setHistFilter('V')">Vitórias <span class="chip-count">${counts.V}</span></button>
+        <button type="button" class="chip ${histFilter === "E" ? "active" : ""}" onclick="setHistFilter('E')">Empates <span class="chip-count">${counts.E}</span></button>
+        <button type="button" class="chip ${histFilter === "D" ? "active" : ""}" onclick="setHistFilter('D')">Derrotas <span class="chip-count">${counts.D}</span></button>
+        <button type="button" class="chip chip-title ${histFilter === "titulo" ? "active" : ""}" onclick="setHistFilter('titulo')">🏆 Valendo Título <span class="chip-count">${counts.titulo}</span></button>
+      `;
+
+      const flt = sortJogos(state.jogos).filter(j => histFilter === "todos" ? true : histFilter === "titulo" ? Boolean(j.valendoTitulo) : getMatchResult(j) === histFilter);
+      $("historicoList").innerHTML = flt.length ? flt.map(j => matchCardHTML(j, false)).join("") : `<div class="empty-state">Nenhuma partida neste filtro.</div>`;
+    }
+
+    function renderTitulos() {
+      const adm = isAdmin();
+      $("titulosGrid").innerHTML = state.titulos.length
+        ? state.titulos.map(t => {
+            const img = safeUrl(t.fotoDataUrl);
+            if (img) lightboxRegistry[t.id] = { src: img, caption: `${t.nome} (${t.ano})` };
+            return `<article class="media-card gold-border">
+              <div class="media-img-wrap ${img ? "clickable" : ""}" ${img ? `onclick="openLightbox('${escapeHtml(t.id)}')"` : ""}>
+                ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(t.nome)}" />` : TROPHY_SVG}
+              </div>
+              <div class="media-body">
+                <div style="display:flex;justify-content:space-between;align-items:center;"><span class="badge badge-gold">${escapeHtml(t.competicao || "Título")}</span><span class="display gold-text" style="font-size:1.35rem;font-weight:800;">${escapeHtml(t.ano)}</span></div>
+                <h3 class="media-title">${escapeHtml(t.nome)}</h3>
+                ${t.descricao ? `<p class="muted" style="font-size:0.84rem;">${escapeHtml(t.descricao)}</p>` : ""}
+                ${adm ? `<div class="admin-actions" style="margin-top:auto;"><button type="button" class="btn btn-outline btn-xs" style="flex:1;" onclick="openTituloModal('${escapeHtml(t.id)}')">Editar</button><button type="button" class="btn btn-danger btn-xs" onclick="askDeleteTitulo('${escapeHtml(t.id)}')">Excluir</button></div>` : ""}
+              </div>
+            </article>`;
+          }).join("")
+        : `<div class="empty-state">Nenhum título cadastrado ainda.</div>`;
+    }
+
+    function renderCamisas() {
+      const cTodas = state.camisas.length;
+      const cLinha = state.camisas.filter(c => (c.categoria || "Linha") === "Linha").length;
+      const cGk = state.camisas.filter(c => c.categoria === "Goleiro").length;
+
+      $("camisaFilters").innerHTML = `
+        <button type="button" class="chip chip-gold ${camisaFilter === "Todas" ? "active" : ""}" onclick="setCamisaFilter('Todas')">Todas <span class="chip-count">${cTodas}</span></button>
+        <button type="button" class="chip ${camisaFilter === "Linha" ? "active" : ""}" onclick="setCamisaFilter('Linha')">Linha <span class="chip-count">${cLinha}</span></button>
+        <button type="button" class="chip ${camisaFilter === "Goleiro" ? "active" : ""}" onclick="setCamisaFilter('Goleiro')">Goleiro <span class="chip-count">${cGk}</span></button>
+      `;
+
+      const flt = state.camisas.filter(c => camisaFilter === "Todas" || (c.categoria || "Linha") === camisaFilter);
+      $("camisasGrid").innerHTML = flt.length
+        ? flt.map(c => shirtCardHTML(c, false)).join("")
+        : `<div class="empty-state">Nenhuma camisa nesta categoria.</div>`;
+    }
+
+    function renderMembros() {
+      const price = Number(state.config.memberPrice || 5);
+      $("memberPriceBadge").textContent = `${formatMoney(price)} / mês`;
+      $("pixAmountLabel").textContent = formatMoney(price);
+      $("pixReceiverLabel").textContent = state.config.pixReceiver || "FURIA JPA";
+      $("pixCityLabel").textContent = state.config.pixCity || "RIO DE JANEIRO";
+      $("pixKeyText").textContent = state.config.pixKey || "Configure a chave Pix";
+
+      const benefits = Array.isArray(state.config.benefits) && state.config.benefits.length ? state.config.benefits : DEFAULT_CONFIG.benefits;
+      $("memberBenefitsList").innerHTML = benefits.map(b => `<li>${escapeHtml(b)}</li>`).join("");
+
+      currentPixPayload = generatePixPayload({
+        key: state.config.pixKey, receiver: state.config.pixReceiver || "FURIA JPA",
+        city: state.config.pixCity || "RIO DE JANEIRO", amount: price
+      });
+      $("pixPayloadText").textContent = currentPixPayload || "Configure a chave Pix nas Configurações do Clube.";
+
+      const qrEl = $("pixQrCode"); qrEl.innerHTML = "";
+      if (currentPixPayload && typeof QRCode !== "undefined") {
+        try { new QRCode(qrEl, { text: currentPixPayload, width: 176, height: 176, colorDark: "#000000", colorLight: "#ffffff" }); }
+        catch { qrEl.innerHTML = `<span style="color:#000;font-size:0.76rem;text-align:center;">Use o código Pix Copia e Cola abaixo.</span>`; }
+      } else {
+        qrEl.innerHTML = `<span style="color:#000;font-size:0.76rem;text-align:center;padding:8px;">QR Code indisponível offline.<br>Use o código Copia e Cola abaixo.</span>`;
+      }
+
+      if (isAdmin()) {
+        const ativos = state.membros.filter(m => m.status === "Ativo").length;
+        $("adminMembersSummary").textContent = `${state.membros.length} registro(s) • ${ativos} ativo(s) (${formatMoney(ativos * price)}/mês)`;
+        $("adminMembersList").innerHTML = state.membros.length
+          ? state.membros.map(m => `<div class="member-row">
+              <div><strong>${escapeHtml(m.nome)}</strong> <span class="badge ${m.status === "Ativo" ? "badge-win" : m.status === "Pausado" ? "badge-silver" : "badge-draw"}">${escapeHtml(m.status)}</span>
+              <div class="muted" style="font-size:0.78rem;">${escapeHtml(m.whatsapp)} • ${escapeHtml(m.email)}</div></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${m.status !== "Ativo" ? `<button type="button" class="btn btn-gold btn-xs" onclick="setMemberStatus('${escapeHtml(m.id)}','Ativo')">Ativar</button>` : `<button type="button" class="btn btn-dark btn-xs" onclick="setMemberStatus('${escapeHtml(m.id)}','Pausado')">Pausar</button>`}
+                <button type="button" class="btn btn-danger btn-xs" onclick="askDeleteMember('${escapeHtml(m.id)}')">Remover</button>
+              </div>
+            </div>`).join("")
+          : `<div class="muted" style="font-size:0.84rem;">Nenhuma adesão registrada ainda.</div>`;
+      }
+    }
+
+    function renderPatrocinadores() {
+      const adm = isAdmin(), levels = ["Master", "Oficial", "Apoiador"];
+      const html = levels.map(lv => {
+        const list = state.patrocinadores.filter(p => (p.nivel || "Apoiador") === lv);
+        if (!list.length) return "";
+        return `
+          <div style="margin-bottom:24px;">
+            <div style="margin-bottom:12px;"><span class="badge ${lv === "Master" ? "badge-gold-solid" : lv === "Oficial" ? "badge-silver" : ""}">${lv === "Master" ? "Patrocinador Master" : lv}</span></div>
+            <div class="grid-cards">
+              ${list.map(p => {
+                const img = safeUrl(p.fotoDataUrl), init = String(p.nome || "FJ").slice(0, 2).toUpperCase(), href = safeUrl(normalizeLink(p.link));
+                return `<article class="media-card ${lv === "Master" ? "gold-border" : ""}">
+                  <div class="media-img-wrap sponsor-wrap">${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(p.nome)}" />` : `<div class="sponsor-initials" style="width:74px;height:74px;font-size:1.7rem;">${escapeHtml(init)}</div>`}</div>
+                  <div class="media-body">
+                    ${p.segmento ? `<span class="badge badge-gold" style="align-self:flex-start;">${escapeHtml(p.segmento)}</span>` : ""}
+                    <h3 class="media-title">${escapeHtml(p.nome)}</h3>
+                    ${p.descricao ? `<p class="muted" style="font-size:0.84rem;">${escapeHtml(p.descricao)}</p>` : ""}
+                    <div class="media-footer">
+                      ${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Visitar / Instagram</a>` : ""}
+                      ${adm ? `<div class="admin-actions"><button type="button" class="btn btn-outline btn-xs" style="flex:1;" onclick="openPatrocinadorModal('${escapeHtml(p.id)}')">Editar</button><button type="button" class="btn btn-danger btn-xs" onclick="askDeletePatrocinador('${escapeHtml(p.id)}')">Excluir</button></div>` : ""}
+                    </div>
+                  </div>
+                </article>`;
+              }).join("")}
+            </div>
+          </div>`;
+      }).join("");
+      $("patrocinadoresContainer").innerHTML = html || `<div class="empty-state">Nenhum patrocinador cadastrado ainda.</div>`;
+    }
+
+    function renderFooter() {
+      const wa = formatWaDigits(state.config.whatsapp), ig = normalizeInsta(state.config.instagram);
+      $("footerChannels").innerHTML = `
+        ${wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="footer-channel">📲 ${escapeHtml(formatPhoneDisplay(state.config.whatsapp))}</a>` : ""}
+        ${ig.url ? `<a href="${escapeHtml(ig.url)}" target="_blank" rel="noopener" class="footer-channel">📸 ${escapeHtml(ig.label)}</a>` : ""}
+      `;
+    }
+
+    /* NAVEGAÇÃO & AÇÕES */
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("hidden", v.id !== `tab-${tab}`));
+      document.querySelectorAll(".nav-tab, .mobile-menu button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      $("mobileMenu").classList.remove("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function toggleMobileMenu() { $("mobileMenu").classList.toggle("open"); }
+    function openModal(id) { $(id).classList.remove("hidden"); }
+    function closeModal(id) { $(id).classList.add("hidden"); }
+    function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+    function openLightbox(id) { const it = lightboxRegistry[id]; if (!it) return; $("lightboxImg").src = it.src; $("lightboxCaption").textContent = it.caption; $("lightbox").classList.remove("hidden"); }
+    function closeLightbox() { $("lightbox").classList.add("hidden"); }
+    function setElencoFilter(p) { elencoFilter = p; renderElenco(); }
+    function setHistFilter(f) { histFilter = f; renderHistorico(); }
+    function setCamisaFilter(f) { camisaFilter = f; renderCamisas(); }
+    function pickSize(id, sz) { selectedSizes[id] = sz; renderCamisas(); renderHome(); }
+
+    function buyShirt(id) {
+      const wa = formatWaDigits(state.config.whatsapp);
+      const c = state.camisas.find(x => x.id === id); if (!c) return;
+      const sz = selectedSizes[id] || "M";
+      const msg = `Olá! Quero comprar a *${c.nome}* do ${state.config.nome || "FÚRIA JPA"} — Tamanho: *${sz}* (${formatMoney(c.preco)}).`;
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    }
+    function copyPixKey() { copyTextSafe(state.config.pixKey, "Chave Pix copiada!"); }
+    function copyPixPayload() { copyTextSafe(currentPixPayload, "Código Pix Copia e Cola copiado!"); }
+    function sendPixProofWhatsapp() {
+      const wa = formatWaDigits(state.config.whatsapp);
+      const msg = `Olá! Quero enviar o comprovante do Sócio Fúria (${formatMoney(state.config.memberPrice)}/mês) do ${state.config.nome || "FÚRIA JPA"}.`;
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    }
+    function contactSponsorWhatsapp() {
+      const wa = formatWaDigits(state.config.whatsapp);
+      const msg = `Olá! Tenho interesse em patrocinar o ${state.config.nome || "FÚRIA JPA"}.`;
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    }
+
+    function submitMemberRequest(ev) {
+      ev.preventDefault();
+      state.membros.unshift({ id: `m-${Date.now()}`, nome: $("memReqName").value.trim(), whatsapp: $("memReqPhone").value.trim(), email: $("memReqEmail").value.trim().toLowerCase(), status: "Pendente" });
+      saveState(); renderMembros(); ev.target.reset();
+      toast("Pedido de adesão registrado como Pendente!", "success");
+    }
+    function setMemberStatus(id, st) { const m = state.membros.find(x => x.id === id); if (!m) return; m.status = st; saveState(); renderMembros(); toast(`Membro atualizado: ${st}.`, "success"); }
+    function askDeleteMember(id) { askConfirm("Remover membro", "Deseja remover este membro?", () => { state.membros = state.membros.filter(x => x.id !== id); saveState(); renderMembros(); toast("Membro removido."); }); }
+
+    /* AUTH LOCAL */
+    function openAuthModal() { openModal("authModal"); }
+    function quickAdminLogin() { state.user = { name: "Admin FÚRIA JPA", email: "admin@furiajpa.local" }; saveState(); closeModal("authModal"); renderAll(); toast("Modo Admin ativado!", "success"); }
+    function handleLocalGoogleLogin(ev) {
+      ev.preventDefault();
+      state.user = { name: $("loginName").value.trim(), email: $("loginEmail").value.trim().toLowerCase() };
+      saveState(); closeModal("authModal"); renderAll();
+      toast(isAdmin() ? "Logado como Admin!" : "Bem-vindo ao FÚRIA JPA!", "success");
+    }
+    function logoutUser() { state.user = null; saveState(); closeModal("accountModal"); renderAll(); toast("Você saiu da conta."); }
+    function openAccountModal() {
+      if (!state.user) return openAuthModal();
+      $("accName").textContent = state.user.name || "Usuário"; $("accEmail").textContent = state.user.email || "";
+      $("accAvatar").textContent = (state.user.name || "F").charAt(0).toUpperCase();
+      $("accRoleBadge").innerHTML = isAdmin() ? `<span class="badge badge-gold-solid">Admin</span>` : `<span class="badge">Torcedor</span>`;
+      openModal("accountModal");
+    }
+
+    /* CONFIGURAÇÕES */
+    function openConfigModal() {
+      pendingUploads.logo = null;
+      $("cfgNome").value = state.config.nome || ""; $("cfgLocation").value = state.config.location || "";
+      $("cfgSlogan").value = state.config.slogan || ""; $("cfgWhatsapp").value = state.config.whatsapp || "";
+      $("cfgInstagram").value = state.config.instagram || ""; $("cfgPixKey").value = state.config.pixKey || "";
+      $("cfgPixReceiver").value = state.config.pixReceiver || ""; $("cfgPixCity").value = state.config.pixCity || "";
+      $("cfgMemberPrice").value = Number(state.config.memberPrice || 5).toFixed(2);
+      $("cfgBenefits").value = (state.config.benefits || DEFAULT_CONFIG.benefits).join("\n");
+      $("cfgAdmins").value = (state.config.adminEmails || []).join("\n");
+      $("cfgLogoFile").value = "";
+      $("cfgLogoUrl").value = (state.config.logoDataUrl && !state.config.logoDataUrl.startsWith("data:")) ? state.config.logoDataUrl : "";
+      const p = $("cfgLogoPreview"); if (state.config.logoDataUrl) { p.src = state.config.logoDataUrl; p.classList.remove("hidden"); } else p.classList.add("hidden");
+      openModal("configModal");
+    }
+    function restoreDefaultShield() { pendingUploads.logo = ""; $("cfgLogoUrl").value = ""; $("cfgLogoPreview").classList.add("hidden"); toast("Escudo SVG padrão será restaurado ao salvar."); }
+    function saveClubConfig(ev) {
+      ev.preventDefault();
+      state.config = {
+        ...state.config,
+        nome: $("cfgNome").value.trim() || "FÚRIA JPA",
+        location: $("cfgLocation").value.trim(), slogan: $("cfgSlogan").value.trim(),
+        whatsapp: $("cfgWhatsapp").value.trim(), instagram: $("cfgInstagram").value.trim(),
+        pixKey: $("cfgPixKey").value.trim(), pixReceiver: $("cfgPixReceiver").value.trim() || "FURIA JPA",
+        pixCity: $("cfgPixCity").value.trim() || "RIO DE JANEIRO", memberPrice: Number($("cfgMemberPrice").value || 5),
+        benefits: $("cfgBenefits").value.split("\n").map(s => s.trim()).filter(Boolean),
+        adminEmails: $("cfgAdmins").value.split("\n").map(s => s.trim().toLowerCase()).filter(Boolean),
+        logoDataUrl: pendingUploads.logo !== null ? pendingUploads.logo : ($("cfgLogoUrl").value.trim() || state.config.logoDataUrl || "")
+      };
+      saveState(); closeModal("configModal"); renderAll(); toast("Configurações salvas!", "success");
+    }
+    function exportBackupJSON() {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "backup-furia-jpa.json"; a.click(); URL.revokeObjectURL(a.href); toast("Backup JSON exportado!", "success");
+    }
+    function importBackupJSON(ev) {
+      const file = ev.target.files?.[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.config && Array.isArray(parsed.camisas)) { state = { ...state, ...parsed }; saveState(); renderAll(); closeModal("configModal"); toast("Backup importado!", "success"); }
+          else toast("Arquivo JSON inválido.", "error");
+        } catch { toast("Erro ao ler o JSON.", "error"); }
+      };
+      r.readAsText(file);
+    }
+    function confirmRestoreSeed() {
+      askConfirm("Restaurar dados de exemplo", "Substituir os dados atuais pelos exemplos iniciais (incluindo as 4 camisas)?", () => {
+        const u = state.user; state = { config: { ...DEFAULT_CONFIG }, ...structuredClone(SEED_DATA), user: u };
+        saveState(); renderAll(); closeModal("configModal"); toast("Dados de exemplo restaurados!", "success");
+      });
+    }
+
+    /* CRUD: ELENCO */
+    function openJogadorModal(id = "") {
+      const p = id ? state.elenco.find(x => x.id === id) : null; pendingUploads.jogador = null;
+      $("jogId").value = id; $("jogadorModalTitle").textContent = p ? "Editar Jogador" : "Adicionar Jogador";
+      $("jogNome").value = p?.nome || ""; $("jogPos").value = p?.posicao || "Ataque"; $("jogNum").value = p?.numero ?? "";
+      $("jogFotoFile").value = ""; $("jogFotoUrl").value = (p?.fotoDataUrl && !p.fotoDataUrl.startsWith("data:")) ? p.fotoDataUrl : "";
+      const prev = $("jogFotoPreview"); if (p?.fotoDataUrl) { prev.src = p.fotoDataUrl; prev.classList.remove("hidden"); } else prev.classList.add("hidden");
+      openModal("jogadorModal");
+    }
+    function saveJogador(ev) {
+      ev.preventDefault(); const id = $("jogId").value, ex = id ? state.elenco.find(x => x.id === id) : null;
+      const rec = { id: id || `e-${Date.now()}`, nome: $("jogNome").value.trim(), posicao: $("jogPos").value, numero: Number($("jogNum").value || 0), fotoDataUrl: pendingUploads.jogador ?? ($("jogFotoUrl").value.trim() || ex?.fotoDataUrl || "") };
+      if (id) state.elenco = state.elenco.map(x => x.id === id ? rec : x); else state.elenco.push(rec);
+      saveState(); closeModal("jogadorModal"); renderAll(); toast("Jogador salvo!", "success");
+    }
+    function askDeleteJogador(id) { askConfirm("Excluir jogador", "Remover este atleta do elenco?", () => { state.elenco = state.elenco.filter(x => x.id !== id); saveState(); renderAll(); toast("Jogador excluído."); }); }
+
+    /* CRUD: PENEIRAS */
+    function openPeneiraModal(id = "") {
+      const p = id ? state.peneiras.find(x => x.id === id) : null;
+      $("penId").value = id; $("peneiraModalTitle").textContent = p ? "Editar Peneira" : "Nova Peneira";
+      $("penTitulo").value = p?.titulo || ""; $("penData").value = p?.data || ""; $("penHora").value = p?.horario || "";
+      $("penLocal").value = p?.local || ""; $("penFaixa").value = p?.faixa || ""; $("penVagas").value = p?.vagas || "";
+      $("penStatus").value = p?.status || "Aberta"; $("penReq").value = p?.requisitos || "";
+      openModal("peneiraModal");
+    }
+    function savePeneira(ev) {
+      ev.preventDefault(); const id = $("penId").value;
+      const rec = { id: id || `p-${Date.now()}`, titulo: $("penTitulo").value.trim(), data: $("penData").value, horario: $("penHora").value, local: $("penLocal").value.trim(), faixa: $("penFaixa").value.trim(), vagas: $("penVagas").value.trim(), status: $("penStatus").value, requisitos: $("penReq").value.trim() };
+      if (id) state.peneiras = state.peneiras.map(x => x.id === id ? rec : x); else state.peneiras.unshift(rec);
+      saveState(); closeModal("peneiraModal"); renderAll(); toast("Peneira salva!", "success");
+    }
+    function askDeletePeneira(id) { askConfirm("Excluir peneira", "Remover esta peneira?", () => { state.peneiras = state.peneiras.filter(x => x.id !== id); saveState(); renderAll(); toast("Peneira excluída."); }); }
+
+    /* CRUD: HISTÓRICO DE JOGOS */
+    function toggleTitleFields() { $("titleExtraFields").classList.toggle("open", $("jgValendoTitulo").checked); }
+    function openJogoModal(id = "") {
+      const j = id ? state.jogos.find(x => x.id === id) : null;
+      $("jgId").value = id; $("jogoModalTitle").textContent = j ? "Editar Jogo" : "Registrar Jogo";
+      $("jgAdv").value = j?.adversario || ""; $("jgData").value = j?.data || new Date().toISOString().slice(0, 10);
+      $("jgGF").value = j?.golsFuria ?? 0; $("jgGA").value = j?.golsAdv ?? 0;
+      $("jgComp").value = j?.competicao || ""; $("jgMando").value = j?.mando || "Casa"; $("jgLocal").value = j?.local || ""; $("jgObs").value = j?.observacoes || "";
+      $("jgValendoTitulo").checked = Boolean(j?.valendoTitulo); $("jgNomeTitulo").value = j?.nomeTitulo || "";
+      $("jgFase").value = j?.fase || "Final"; $("jgDesfecho").value = j?.desfecho || "A disputar";
+      toggleTitleFields(); openModal("jogoModal");
+    }
+    function saveJogo(ev) {
+      ev.preventDefault(); const id = $("jgId").value, isTitle = $("jgValendoTitulo").checked;
+      const rec = {
+        id: id || `j-${Date.now()}`, adversario: $("jgAdv").value.trim(), data: $("jgData").value,
+        golsFuria: Number($("jgGF").value || 0), golsAdv: Number($("jgGA").value || 0),
+        competicao: $("jgComp").value.trim(), mando: $("jgMando").value, local: $("jgLocal").value.trim(), observacoes: $("jgObs").value.trim(),
+        valendoTitulo: isTitle, nomeTitulo: isTitle ? $("jgNomeTitulo").value.trim() : "", fase: isTitle ? $("jgFase").value : "", desfecho: isTitle ? $("jgDesfecho").value : ""
+      };
+      if (id) state.jogos = state.jogos.map(x => x.id === id ? rec : x); else state.jogos.unshift(rec);
+      saveState(); closeModal("jogoModal"); renderAll(); toast(isTitle ? "🏆 Jogo valendo título salvo!" : "Jogo salvo!", "success");
+    }
+    function askDeleteJogo(id) { askConfirm("Excluir jogo", "Remover esta partida do histórico?", () => { state.jogos = state.jogos.filter(x => x.id !== id); saveState(); renderAll(); toast("Jogo excluído."); }); }
+
+    /* CRUD: TÍTULOS */
+    function openTituloModal(id = "") {
+      const t = id ? state.titulos.find(x => x.id === id) : null; pendingUploads.titulo = null;
+      $("titId").value = id; $("tituloModalTitle").textContent = t ? "Editar Título" : "Adicionar Título";
+      $("titNome").value = t?.nome || ""; $("titAno").value = t?.ano || "2026"; $("titComp").value = t?.competicao || ""; $("titDesc").value = t?.descricao || "";
+      $("titFotoFile").value = ""; $("titFotoUrl").value = (t?.fotoDataUrl && !t.fotoDataUrl.startsWith("data:")) ? t.fotoDataUrl : "";
+      const prev = $("titFotoPreview"); if (t?.fotoDataUrl) { prev.src = t.fotoDataUrl; prev.classList.remove("hidden"); } else prev.classList.add("hidden");
+      openModal("tituloModal");
+    }
+    function saveTitulo(ev) {
+      ev.preventDefault(); const id = $("titId").value, ex = id ? state.titulos.find(x => x.id === id) : null;
+      const rec = { id: id || `t-${Date.now()}`, nome: $("titNome").value.trim(), ano: String($("titAno").value), competicao: $("titComp").value.trim(), descricao: $("titDesc").value.trim(), fotoDataUrl: pendingUploads.titulo ?? ($("titFotoUrl").value.trim() || ex?.fotoDataUrl || "") };
+      if (id) state.titulos = state.titulos.map(x => x.id === id ? rec : x); else state.titulos.unshift(rec);
+      saveState(); closeModal("tituloModal"); renderAll(); toast("Título salvo!", "success");
+    }
+    function askDeleteTitulo(id) { askConfirm("Excluir título", "Remover este título?", () => { state.titulos = state.titulos.filter(x => x.id !== id); saveState(); renderAll(); toast("Título excluído."); }); }
+
+    /* CRUD: CAMISAS */
+    function openCamisaModal(id = "") {
+      const c = id ? state.camisas.find(x => x.id === id) : null; pendingUploads.camisa = null;
+      $("camId").value = id; $("camisaModalTitle").textContent = c ? `Editar: ${c.nome}` : "Nova Camisa";
+      $("camNome").value = c?.nome || ""; $("camCat").value = c?.categoria || "Linha"; $("camStatus").value = c?.status || "Disponível";
+      $("camPreco").value = c?.preco ?? 89.90; $("camTam").value = (c?.tamanhos || ["P","M","G","GG","XGG"]).join(", ");
+      $("camModelo").value = c?.modelo || "linha-1"; $("camDesc").value = c?.descricao || "";
+      $("camFotoFile").value = ""; $("camFotoUrl").value = (c?.fotoDataUrl && !c.fotoDataUrl.startsWith("data:")) ? c.fotoDataUrl : "";
+      const prev = $("camFotoPreview"); if (c?.fotoDataUrl) { prev.src = c.fotoDataUrl; prev.classList.remove("hidden"); } else prev.classList.add("hidden");
+      openModal("camisaModal");
+    }
+    function saveCamisa(ev) {
+      ev.preventDefault(); const id = $("camId").value, ex = id ? state.camisas.find(x => x.id === id) : null;
+      const sz = $("camTam").value.split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
+      const rec = { id: id || `c-${Date.now()}`, nome: $("camNome").value.trim(), categoria: $("camCat").value, status: $("camStatus").value, preco: Number($("camPreco").value || 0), tamanhos: sz.length ? sz : ["P","M","G","GG","XGG"], modelo: $("camModelo").value, descricao: $("camDesc").value.trim(), fotoDataUrl: pendingUploads.camisa ?? ($("camFotoUrl").value.trim() || ex?.fotoDataUrl || "") };
+      if (id) state.camisas = state.camisas.map(x => x.id === id ? rec : x); else state.camisas.push(rec);
+      saveState(); closeModal("camisaModal"); renderAll(); toast("Camisa salva!", "success");
+    }
+    function askDeleteCamisa(id) { askConfirm("Excluir camisa", "Remover esta camisa do catálogo?", () => { state.camisas = state.camisas.filter(x => x.id !== id); saveState(); renderAll(); toast("Camisa excluída."); }); }
+    function askRestoreDefaultShirts() {
+      askConfirm("Restaurar 4 camisas padrão", "Isso restaurará: Camisa 1, Camisa 2, Camisa 1 Goleiro e Camisa 2 Goleiro.", () => {
+        state.camisas = structuredClone(DEFAULT_CAMISAS); camisaFilter = "Todas"; saveState(); renderAll(); toast("4 camisas padrão restauradas!", "success");
+      });
+    }
+
+    /* CRUD: PATROCINADORES */
+    function openPatrocinadorModal(id = "") {
+      const p = id ? state.patrocinadores.find(x => x.id === id) : null; pendingUploads.patrocinador = null;
+      $("patId").value = id; $("patrocinadorModalTitle").textContent = p ? "Editar Patrocinador" : "Adicionar Patrocinador";
+      $("patNome").value = p?.nome || ""; $("patNivel").value = p?.nivel || "Master"; $("patSeg").value = p?.segmento || "";
+      $("patDesc").value = p?.descricao || ""; $("patLink").value = p?.link || "";
+      $("patFotoFile").value = ""; $("patFotoUrl").value = (p?.fotoDataUrl && !p.fotoDataUrl.startsWith("data:")) ? p.fotoDataUrl : "";
+      const prev = $("patFotoPreview"); if (p?.fotoDataUrl) { prev.src = p.fotoDataUrl; prev.classList.remove("hidden"); } else prev.classList.add("hidden");
+      openModal("patrocinadorModal");
+    }
+    function savePatrocinador(ev) {
+      ev.preventDefault(); const id = $("patId").value, ex = id ? state.patrocinadores.find(x => x.id === id) : null;
+      const rec = { id: id || `pt-${Date.now()}`, nome: $("patNome").value.trim(), nivel: $("patNivel").value, segmento: $("patSeg").value.trim(), descricao: $("patDesc").value.trim(), link: $("patLink").value.trim(), fotoDataUrl: pendingUploads.patrocinador ?? ($("patFotoUrl").value.trim() || ex?.fotoDataUrl || "") };
+      if (id) state.patrocinadores = state.patrocinadores.map(x => x.id === id ? rec : x); else state.patrocinadores.push(rec);
+      saveState(); closeModal("patrocinadorModal"); renderAll(); toast("Patrocinador salvo!", "success");
+    }
+    function askDeletePatrocinador(id) { askConfirm("Excluir patrocinador", "Remover este patrocinador?", () => { state.patrocinadores = state.patrocinadores.filter(x => x.id !== id); saveState(); renderAll(); toast("Patrocinador excluído."); }); }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
